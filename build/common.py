@@ -2,7 +2,7 @@
 import json, re, html as H
 from bible import verses
 CCI = "/workspace/cci"
-VER = "v3.0.0"; DATE = "2026-11-14"; ASSET_V = "20261114c"
+VER = "v4.0.0"; DATE = "2026-11-29"; ASSET_V = "20261129a"
 def strip(t): return re.sub(r'\^\d+', '', t)
 _c = json.load(open(f"{CCI}/creeds.json")); _h = json.load(open(f"{CCI}/heidelberg.json"))
 _b = json.load(open(f"{CCI}/belgic.json")); _d = json.load(open(f"{CCI}/dort.json"))
@@ -19,6 +19,46 @@ def dort_art(h, n):
     raise KeyError((h, n))
 def dort_body(h, n): return strip(dort_art(h, n)['text']).split('\n\n- ')[0].strip()
 def esc(s): return H.escape(s, quote=True)
+
+import vref
+CUR_NOTES=[]
+BASE_NOTES=[
+"信经与三项联合信条的中文正文及本站引文，均逐字取自 <a href=\"https://ccifellowship.org/books/book-of-praise\" target=\"_blank\" rel=\"noopener\">ccifellowship.org《敬拜手册》</a>，构建时与现场页面及本地 JSON 程序核对。",
+"弹出经文为<strong>和合本修订版（RCUV，2010）</strong>简体文本，离线打包；原始 JSON 来自信望爱站 bible.fhl.net（version=rcuv）。正文中先前核对过的引文摘句仍为和合本（CUV），与弹出层版本可能用词不同。",
+"地图上的行省范围、航线与箭头是教学示意，不是精密复原的古代道路。互动底图可在 OpenStreetMap、CARTO、Esri、OpenTopoMap、DARE 等来源间切换；某一来源失败会自动改用下一个，全部失败则使用本站打包的 Natural Earth 矢量（公有领域）。概念讲解图为离线 SVG，不依赖网络。",
+"年代采用保守福音派与改革宗学者常用的近似值（多依据迦流铭文、使徒行传与教父记载），个别书卷有不同主张。",
+"讲解、图表、口诀与记忆钩为本站学习整理，不是任何教会的正式文件；权威在圣经，其次在教会公认的信条。"
+]
+def src(html):
+    """Register a provenance/disclaimer note; returns empty so it leaves the body."""
+    CUR_NOTES.append(html); return ""
+def srcbox():
+    items=BASE_NOTES+CUR_NOTES; CUR_NOTES.clear()
+    # de-dup while preserving order
+    seen=set(); out=[]
+    for t in items:
+        if t in seen: continue
+        seen.add(t); out.append(t)
+    body="".join(f"<p>{t}</p>" for t in out)
+    return ('<h2 id="src">来源与说明</h2><details class="srcbox" id="src-notes"><summary>展开本页的数据出处、图例说明与局限</summary>'
+            f'<div class="srcbox-b">{body}<p>各版来源目录与校验表见 <a href="sources.html">来源 · 校验</a>。</p></div></details>')
+def parse_ref(r):
+    m=re.match(r"^(\D+?)\s*(\d+):(\d+)(?:-(\d+)(?::(\d+))?)?$", r.strip())
+    if not m: return None
+    code=vref.NAME.get(m.group(1))
+    if not code: return None
+    c1,v1=int(m.group(2)),int(m.group(3))
+    if m.group(5): c2,v2=int(m.group(4)),int(m.group(5))
+    elif m.group(4): c2,v2=c1,int(m.group(4))
+    else: c2,v2=c1,v1
+    if not vref.ok(code,c1,v1) or not vref.ok(code,c2,v2): return None
+    return code,c1,v1,c2,v2
+def vr_span(label, parsed=None):
+    parsed=parsed or parse_ref(label)
+    if not parsed: return esc(label)
+    code,c1,v1,c2,v2=parsed
+    vref.REFS.add((code,c1,v1,c2,v2)); vref.STATS["refs"]+=1
+    return f'<span class="vr" data-r="{vref._key(code,c1,v1,c2,v2)}" tabindex="0" role="button">{esc(label)}</span>'
 
 def cq(item, compact=False):
     """返回逐字引文块（来自 ccifellowship.org）。item: ('hc',n[,excerpt]) / ('bc',n[,excerpt]) / ('dort',head,n[,excerpt])"""
@@ -59,8 +99,10 @@ def vtext(ref):
 def md(s):
     s = esc(s).replace("&quot;", "\"")
     def vref(m):
-        r = H.unescape(m.group(1)); t = vtext(r)
-        if t: return f'<button type="button" class="vs" data-t="{esc(t)}">{esc(r)}</button>'
+        r = H.unescape(m.group(1)); sp=vr_span(r)
+        if sp!=esc(r): return sp
+        t = vtext(r)
+        if t: return f'<span class="vr" data-r="" data-legacy="{esc(r)}" tabindex="0" role="button">{esc(r)}</span>'
         return f'<span class="vs0">{esc(r)}</span>'
     s = re.sub(r'\{\{(.+?)\}\}', vref, s)
     s = re.sub(r'\+\+(.+?)\+\+', r'<span class="app">\1</span>', s)
@@ -73,7 +115,7 @@ def md(s):
 
 def verse_card(ref, cls=""):
     t = vtext(ref); assert t, ref
-    return f'<figure class="kv {cls}"><blockquote>{esc(t)}</blockquote><figcaption>— {esc(ref)}（和合本）</figcaption></figure>'
+    return f'<figure class="kv {cls}"><blockquote>{esc(t)}</blockquote><figcaption>— {vr_span(ref)}（正文摘句：和合本；点按出处看修订版）</figcaption></figure>'
 TIPN={"key":("重点","✦"),"hard":("难点","⚠"),"cov":("圣约","🤝"),"term":("术语","◈"),"app":("应用","🌱"),"mnemo":("记忆","🧠")}
 def tip(kind, title, body):
     n,ic=TIPN[kind]
@@ -137,6 +179,7 @@ def toc_html(items, fn):
     return "".join(g)+"".join(html)
 
 def page(fn, title, sub, body, hero_cls="", extra_head=""):
+    vref.REFS.add(("ROM",1,17,1,17))
     body, toc = number_and_toc(body, fn)
     nav = "".join(f'<a href="{h}" class="{"on" if h==fn else ""}"><span>{i}</span>{t}</a>' for h, i, t in NAV)
     idx = [h for h, _, _ in NAV].index(fn)
@@ -163,12 +206,13 @@ def page(fn, title, sub, body, hero_cls="", extra_head=""):
 </div>
 <div id="scrim"></div>
 <main id="main"><section class="hero {hero_cls}"><div class="hero-in"><p class="eyebrow">新约书信 · 欧陆改革宗深读 · {VER}</p><h1>{title}</h1><p class="sub">{sub}</p></div></section>
-<div class="legend" id="legend"><span class="key">重点</span><span class="hard">难点</span><span class="cov">圣约</span><span class="term">术语</span><span class="app">应用</span><span class="mnemo">记忆</span><button type="button" class="vs" data-t="点按蓝色经文出处，可弹出和合本经文。">经文出处</button><span class="lg-cci">📘📗📕 CCI 逐字引文</span></div>
+<div class="legend" id="legend"><span class="key">重点</span><span class="hard">难点</span><span class="cov">圣约</span><span class="term">术语</span><span class="app">应用</span><span class="mnemo">记忆</span><span class="vr" data-r="ROM.1.17" tabindex="0" role="button">罗1:17</span><small class="lg-vs">点按蓝色出处，弹出和合本修订版</small><span class="lg-cci">📘📗📕 CCI 逐字引文</span></div>
 {body}
 {pn}
-<footer class="foot glass"><p>新约书信深读 · nt-epistles-{DATE.replace("-","")}-{VER}-GROKstudy · 信经与信条引文逐字取自 <a href="https://ccifellowship.org/books/book-of-praise" target="_blank" rel="noopener">ccifellowship.org《敬拜手册》</a>（构建时程序核对）；经文为和合本。讲解、图表与口诀为本站学习整理。</p></footer>
+{srcbox()}
+<footer class="foot glass"><p>新约书信深读 · nt-epistles-{DATE.replace("-","")}-{VER}-GROKstudy</p></footer>
 </main><button id="totop" class="fab" aria-label="回到顶部">↑</button>
-<script src="assets/app.js?v={ASSET_V}" defer></script><script src="assets/maps.js?v={ASSET_V}" defer></script></body></html>"""
+<script src="assets/app.js?v={ASSET_V}" defer></script><script src="assets/maps.js?v={ASSET_V}" defer></script><script src="assets/verse.js?v={ASSET_V}" defer></script></body></html>"""
 
 
 _W = json.load(open("/workspace/Westminster-Standards-GROKstudy/generator/data/standards.json"))

@@ -1,0 +1,28 @@
+{
+"refs": 1119,
+"unique_refs": 764,
+"pages": {
+"index.html": 0,
+"bible.html": 0,
+"history.html": 0,
+"maps.html": 0,
+"paul-major.html": 0,
+"paul-prison.html": 0,
+"paul-pastoral.html": 0,
+"general.html": 0,
+"doctrine.html": 0,
+"creeds.html": 0,
+"memory.html": 0,
+"sources.html": 0
+},
+"needed": 21169,
+"embedded": 21167,
+"missing": [],
+"omitted_in_rcuv": [
+"ACT.24.7",
+"JHN.5.4"
+],
+"chapters_with_headings": 809,
+"books": 41,
+"kb": 2598
+}

@@ -225,6 +225,143 @@ async def toc_qa(pg, port, bad, rep):
         return bad+1
     return bad
 
+async def verse_qa(pg, port, bad, rep):
+    """Click many RCUV popovers, including near edges; Esc/outside/reclick close; expand all details."""
+    issues=[]; jserr=[]
+    pg.on("pageerror", lambda e: jserr.append(str(e)))
+    await pg.set_viewport_size({"width":1440,"height":900})
+    await pg.goto(f"http://127.0.0.1:{port}/paul-major.html", wait_until="domcontentloaded", timeout=60000)
+    await pg.evaluate("document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'))")
+    await pg.wait_for_timeout(200)
+    n=await pg.evaluate("()=>document.querySelectorAll('.vr[data-r]').length")
+    if n<20: issues.append(f"few-refs {n}")
+    # first / last / mid refs
+    info=await pg.evaluate("""()=>{
+      const vs=[...document.querySelectorAll('main .vr[data-r]')];
+      const pick=[];
+      if(vs[0]) pick.push({i:0,r:vs[0].dataset.r});
+      if(vs.length>8) pick.push({i:8,r:vs[8].dataset.r});
+      const last=vs[vs.length-1];
+      if(last) pick.push({i:vs.length-1,r:last.dataset.r});
+      // a ref near left/right of viewport after scroll into view is handled later
+      return pick;
+    }""")
+    opened=0; texts=[]
+    for item in info:
+        await pg.evaluate("(i)=>{const el=document.querySelectorAll('main .vr[data-r]')[i]; if(el) el.scrollIntoView({block:'center',behavior:'instant'})}", item["i"])
+        await pg.wait_for_timeout(80)
+        await pg.evaluate("(i)=>document.querySelectorAll('main .vr[data-r]')[i].click()", item["i"])
+        await pg.wait_for_timeout(400)
+        st=await pg.evaluate("""()=>{
+          const p=document.getElementById('vpop');
+          if(!p||p.hidden) return {ok:false,why:'hidden'};
+          const r=p.getBoundingClientRect(), vw=innerWidth, vh=innerHeight;
+          const lab=(p.querySelector('.vpb')||{}).textContent||'';
+          const bd=(p.querySelector('.vpbd')||{}).innerText||'';
+          const off=r.left<-2||r.right>vw+2||r.top<-2||r.bottom>vh+2;
+          return {ok:true,lab,bd:bd.slice(0,80),off,w:Math.round(r.width),h:Math.round(r.height),l:Math.round(r.left),t:Math.round(r.top),sheet:p.classList.contains('sheet')};
+        }""")
+        if not st.get("ok"):
+            issues.append(f"no-pop {item['r']}")
+        else:
+            if "和合本修订版" not in st.get("lab",""):
+                issues.append(f"no-label {item['r']} {st.get('lab')}")
+            if len(st.get("bd","").strip())<4 or "无法载入" in st.get("bd","") or "尚未离线" in st.get("bd",""):
+                issues.append(f"empty {item['r']} {st.get('bd')}")
+            if st.get("off"):
+                issues.append(f"pop-offscreen {item['r']} {st}")
+            opened+=1; texts.append(st.get("bd","")[:40])
+        # close by Esc
+        await pg.keyboard.press("Escape"); await pg.wait_for_timeout(80)
+        hid=await pg.evaluate("()=>{const p=document.getElementById('vpop');return !p||p.hidden}")
+        if not hid: issues.append(f"esc-fail {item['r']}")
+    # reopen first, click outside to close
+    if info:
+        await pg.evaluate("(i)=>{const el=document.querySelectorAll('main .vr[data-r]')[i]; el.scrollIntoView({block:'center',behavior:'instant'}); el.click()}", info[0]["i"])
+        await pg.wait_for_timeout(300)
+        await pg.mouse.click(10, 200)
+        await pg.wait_for_timeout(80)
+        hid=await pg.evaluate("()=>{const p=document.getElementById('vpop');return !p||p.hidden}")
+        if not hid: issues.append("outside-close-fail")
+    # reclick toggle
+    if info:
+        await pg.evaluate("(i)=>{const el=document.querySelectorAll('main .vr[data-r]')[i]; el.scrollIntoView({block:'center',behavior:'instant'}); el.click()}", info[0]["i"])
+        await pg.wait_for_timeout(250)
+        await pg.evaluate("(i)=>document.querySelectorAll('main .vr[data-r]')[i].click()", info[0]["i"])
+        await pg.wait_for_timeout(80)
+        hid=await pg.evaluate("()=>{const p=document.getElementById('vpop');return !p||p.hidden}")
+        if not hid: issues.append("reclick-close-fail")
+    # expand all details + overflow check on doctrine and general
+    for f in ("doctrine.html","general.html","creeds.html","paul-major.html"):
+        await pg.goto(f"http://127.0.0.1:{port}/{f}", wait_until="domcontentloaded", timeout=60000)
+        await pg.evaluate("""()=>{document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'));
+          document.querySelectorAll('details').forEach(d=>d.open=true);}""")
+        await pg.wait_for_timeout(200)
+        r=await pg.evaluate(JS)
+        if r["sw"]>r["vw"]+1 or r["off"] or r["hdr"]:
+            issues.append(f"expand-{f} sw={r['sw']}/{r['vw']} off={r['off'][:2]} hdr={r['hdr']}")
+    if jserr: issues.append("js "+str(jserr[:3]))
+    print("VERSE_QA", "OK" if not issues else "BAD", opened, issues[:8], texts[:3])
+    rep["verse-qa"]={"ok":not issues,"issues":issues,"opened":opened,"refs":n}
+    return bad+(1 if issues else 0)
+
+async def verse_qa_mobile(pg, port, bad, rep):
+    issues=[]; jserr=[]
+    pg.on("pageerror", lambda e: jserr.append(str(e)))
+    await pg.goto(f"http://127.0.0.1:{port}/general.html", wait_until="domcontentloaded", timeout=60000)
+    await pg.evaluate("document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'))")
+    await pg.wait_for_timeout(150)
+    n=await pg.evaluate("()=>document.querySelectorAll('main .vr[data-r]').length")
+    if n<10: issues.append(f"few-refs {n}")
+    # click a mid ref; expect bottom sheet
+    idx=min(5, max(0,n-1))
+    await pg.evaluate("(i)=>{const el=document.querySelectorAll('main .vr[data-r]')[i]; el.scrollIntoView({block:'center',behavior:'instant'});}", idx)
+    await pg.wait_for_timeout(80)
+    await pg.evaluate("(i)=>document.querySelectorAll('main .vr[data-r]')[i].click()", idx)
+    await pg.wait_for_timeout(450)
+    st=await pg.evaluate("""()=>{
+      const p=document.getElementById('vpop');
+      if(!p||p.hidden) return {ok:false};
+      const r=p.getBoundingClientRect(), vw=innerWidth, vh=innerHeight;
+      const lab=(p.querySelector('.vpb')||{}).textContent||'';
+      const bd=(p.querySelector('.vpbd')||{}).innerText||'';
+      const off=r.left<-4||r.right>vw+4||r.top<-4||r.bottom>vh+8;
+      return {ok:true,lab,bd:bd.slice(0,80),off,sheet:p.classList.contains('sheet'),bottom:Math.round(vh-r.bottom),h:Math.round(r.height)};
+    }""")
+    if not st.get("ok"): issues.append("mobile-no-pop")
+    else:
+        if not st.get("sheet"): issues.append("mobile-not-sheet")
+        if "和合本修订版" not in st.get("lab",""): issues.append("mobile-label")
+        if len(st.get("bd","").strip())<4 or "无法载入" in st.get("bd",""): issues.append("mobile-empty "+st.get("bd",""))
+        if st.get("off"): issues.append(f"mobile-off {st}")
+    await pg.keyboard.press("Escape"); await pg.wait_for_timeout(80)
+    # also click a near-edge ref on index? use last vr
+    if n:
+        await pg.evaluate("""()=>{const vs=document.querySelectorAll('main .vr[data-r]'); const el=vs[vs.length-1]; el.scrollIntoView({block:'end',behavior:'instant'}); el.click()}""")
+        await pg.wait_for_timeout(400)
+        st2=await pg.evaluate("""()=>{
+          const p=document.getElementById('vpop');
+          if(!p||p.hidden) return {ok:false};
+          const r=p.getBoundingClientRect(), vw=innerWidth, vh=innerHeight;
+          return {ok:true,off:r.left<-4||r.right>vw+4||r.top<-4||r.bottom>vh+8,sheet:p.classList.contains('sheet'),bd:(p.querySelector('.vpbd')||{}).innerText.slice(0,40)};
+        }""")
+        if not st2.get("ok"): issues.append("mobile-last-no-pop")
+        elif st2.get("off"): issues.append(f"mobile-last-off {st2}")
+        await pg.keyboard.press("Escape")
+    # expand all on mobile memory
+    await pg.goto(f"http://127.0.0.1:{port}/memory.html", wait_until="domcontentloaded", timeout=60000)
+    await pg.evaluate("""()=>{document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'));
+      document.querySelectorAll('details').forEach(d=>d.open=true);}""")
+    await pg.wait_for_timeout(200)
+    r=await pg.evaluate(JS)
+    if r["sw"]>r["vw"]+1 or r["off"] or r["hdr"]:
+        issues.append(f"mobile-expand-mem sw={r['sw']}/{r['vw']} off={r['off'][:2]}")
+    if jserr: issues.append("js "+str(jserr[:3]))
+    print("VERSE_MOB", "OK" if not issues else "BAD", issues[:8])
+    rep["verse-qa-mobile"]={"ok":not issues,"issues":issues}
+    return bad+(1 if issues else 0)
+
+
 async def main():
 
     so=socket.socket(); so.bind(("127.0.0.1",0)); PORT=so.getsockname()[1]; so.close()
@@ -269,6 +406,15 @@ async def main():
         ctx=await b.new_context(viewport={"width":1440,"height":900})
         pg=await ctx.new_page()
         bad=await toc_qa(pg, PORT, bad, rep)
+        await ctx.close()
+        # v4 verse popovers + expand-all overflow
+        ctx=await b.new_context(viewport={"width":1440,"height":900})
+        pg=await ctx.new_page()
+        bad=await verse_qa(pg, PORT, bad, rep)
+        await ctx.close()
+        ctx=await b.new_context(viewport={"width":390,"height":844})
+        pg=await ctx.new_page()
+        bad=await verse_qa_mobile(pg, PORT, bad, rep)
         await ctx.close()
         # tile failure fallback
         ctx=await b.new_context(viewport={"width":1440,"height":900})

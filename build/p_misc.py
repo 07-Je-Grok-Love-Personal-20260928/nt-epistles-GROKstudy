@@ -16,7 +16,7 @@ def index(eps):
              '<tr><td><span class="term">术语</span></td><td>青色点线下划线</td><td>需要准确定义的词汇</td></tr>'
              '<tr><td><span class="app">应用</span></td><td>绿色实线下划线</td><td>当落到生活、教会、祷告的句子</td></tr>'
              '<tr><td><span class="mnemo">记忆</span></td><td>橙色底纹 + 双下划线</td><td>口诀、记忆钩、结构提纲</td></tr>'
-             '<tr><td><button type="button" class="vs" data-t="义人必因信得生。">罗1:17</button></td><td>蓝色按钮</td><td>点按弹出和合本经文</td></tr>'
+             '<tr><td><span class="vr" data-r="ROM.1.17" tabindex="0" role="button">罗1:17</span></td><td>蓝色虚线下划线出处</td><td>点按弹出和合本修订版（RCUV 2010）</td></tr>'
              '<tr><td>✦⚠🤝◈🌱🧠 色块</td><td>左侧色条的呼出框</td><td>重点 / 难点 / 圣约 / 术语 / 应用 / 记忆 六种笔记块</td></tr>'
              '<tr><td>📘📗📕</td><td>左色条引文</td><td>海德堡 · 比利时 · 多特（CCI 中译，逐字）</td></tr>'
              '</tbody></table></div>')
@@ -24,7 +24,7 @@ def index(eps):
 def sources(stats):
     S=[("信经与信条（逐字引用来源）",[("CCI 使徒信经",CREEDS["apostles"]["url"]),("CCI 尼西亚信经",CREEDS["nicene"]["url"]),("CCI 亚他那修信经",CREEDS["athanasian"]["url"]),("CCI 海德堡要理问答","https://ccifellowship.org/books/book-of-praise/confessions/heidelberg-catechism"),("CCI 比利时信条","https://ccifellowship.org/books/book-of-praise/confessions/the-belgic-confession"),("CCI 多特信经","https://ccifellowship.org/books/book-of-praise/confessions/canons-of-dort")]),
        ("CCI 相关讲道（延伸阅读）",[("林前系列（讲道 105–112）","https://ccifellowship.org/sermons/text/105"),("彼前系列 2：重生的人专心盼望基督的再来","https://ccifellowship.org/sermons/text/104"),("要结出信实的果子","https://ccifellowship.org/sermons/text/92"),("海德堡要理问答第 46 主日讲道","https://ccifellowship.org/sermons/heidelberg-catechism/lord-day-46")]),
-       ("经文与地图",[("和合本（CUV）经文：getBible API","https://api.getbible.net/v2/cus/45/1.json"),("Natural Earth 地图数据（公有领域）","https://www.naturalearthdata.com/"),("Leaflet 1.9.4（本地打包，无 CDN）","https://leafletjs.com/"),("DARE 罗马帝国底图瓦片","https://dh.gu.se/dare/"),("OpenStreetMap / CARTO / Esri / OpenTopoMap 底图","https://www.openstreetmap.org/copyright")]),
+       ("经文与地图",[("和合本修订版（RCUV 2010）经文：信望爱 bible.fhl.net（version=rcuv），本站离线打包","https://bible.fhl.net/"),("和合本（CUV）正文摘句：getBible API","https://api.getbible.net/v2/cus/45/1.json"),("Natural Earth 地图数据（公有领域）","https://www.naturalearthdata.com/"),("Leaflet 1.9.4（本地打包，无 CDN）","https://leafletjs.com/"),("DARE 罗马帝国底图瓦片","https://dh.gu.se/dare/"),("OpenStreetMap / CARTO / Esri / OpenTopoMap 底图","https://www.openstreetmap.org/copyright")]),
        ("改革宗参考（未直接引用原文，仅供延伸）",[("ccreformed.org","https://www.ccreformed.org/"),("reformedbeginner.net","https://reformedbeginner.net/"),("加拿大改革宗教会 CanRC","https://canrc.org/"),("北美联合改革宗教会 URCNA","https://www.urcna.org/"),("传承改革宗教会 HRC","https://heritagereformed.com/"),("基督教改革宗教会 PRCA","https://prca.org/"),("正统长老会 OPC","https://opc.org/"),("Mid-America Reformed Seminary","https://www.midamerica.edu/"),("Canadian Reformed Theological Seminary","https://crts.ca/"),("Puritan Reformed Theological Seminary","https://prts.edu/")]),
        ("威斯敏斯特标准（比较用）",[("RTF-USA 简体中文译本（贾少彬 译），本站引文取自其数据","https://rtf-usa.org/")])]
     b=['<h2 id="s1">🔖 来源</h2>']
@@ -32,7 +32,7 @@ def sources(stats):
     b.append('<h2 id="s2">✅ 校验结果（构建时自动生成）</h2><div class="tbl"><table><tbody>'+"".join(f'<tr><td><b>{k}</b></td><td>{v}</td></tr>' for k,v in stats)+'</tbody></table></div>')
     b.append('<h2 id="s3">⚠️ 说明与局限</h2><ul class="src"><li>信条引文逐字取自 ccifellowship.org 的中文译本；其他译本措辞可能不同。</li><li>年代、写作地点、作者问题（如希伯来书）列出改革宗与保守福音派常见观点，学界有其他看法。</li><li>地图路线为依据使徒行传地名连成的示意线，不代表精确的古代道路。</li><li>讲解、口诀与图表为本站学习整理，不是任何教会的正式文件；权威在圣经，其次在教会公认的信条。</li></ul>')
     b.append('<h2 id="s4">🗂️ 版本</h2><div class="tbl"><table><thead><tr><th>版本</th><th>日期（台北时间）</th><th>说明</th></tr></thead><tbody>'
-             '<tr><td>v3.0.0</td><td>2026-11-14</td><td>三级可折叠可横向拖宽目录（全站 + 本页、滚动高亮自动展开、宽度记忆）；原生滚动取代 Lenis；滚动时暂停云层与重阴影；地图/历史结构分组。</td></tr><tr><td>v2.0.0</td><td>2026-11-14</td><td>地图馆：概念图 + 可切换多源互动地图（失败自动回退至 Natural Earth 离线矢量）；笔记标记六色体系；滚动与毛玻璃性能优化；配色刷新。</td></tr>'
+             '<tr><td>v4.0.0</td><td>2026-11-29</td><td>来源说明移至各页底部；全站经文出处可点按弹出和合本修订版（RCUV 2010）；新增各卷核心模块；继续顺滑优化。</td></tr><tr><td>v3.0.0</td><td>2026-11-14</td><td>三级可折叠可横向拖宽目录（全站 + 本页、滚动高亮自动展开、宽度记忆）；原生滚动取代 Lenis；滚动时暂停云层与重阴影；地图/历史结构分组。</td></tr><tr><td>v2.0.0</td><td>2026-11-14</td><td>地图馆：概念图 + 可切换多源互动地图（失败自动回退至 Natural Earth 离线矢量）；笔记标记六色体系；滚动与毛玻璃性能优化；配色刷新。</td></tr>'
              '<tr><td>v1.0.0</td><td>2026-10-23</td><td>首次发布：21 卷深读、整本圣经与圣约、时间线、教义主题、三大信经、记忆自测。</td></tr>'
              '</tbody></table></div>')
     return "".join(b)

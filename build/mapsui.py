@@ -2,7 +2,7 @@
 """互动地图 HTML + 离线概念图。真实底图由 docs/assets/maps.js（本地 Leaflet）负责。"""
 import json, html as H
 from geo import C, WP, JOURNEYS, ll
-from common import md
+from common import src,  md
 
 def esc(s): return H.escape(s, quote=True)
 
@@ -47,13 +47,13 @@ def imap(mid, title, cfg, schematic, lead="", prefer="carto"):
     return (f'<section class="mapduo" id="{mid}">'
             f'<h3 id="{mid}-t">{title}</h3>{lead_h}'
             f'<div class="duo">'
-            f'<figure class="sche">{schematic}<figcaption>概念讲解图 · 离线 SVG，不依赖网络</figcaption></figure>'
+            f'<figure class="sche">{schematic}<figcaption>概念讲解图</figcaption></figure>'
             f'<div class="imap" id="imap-{mid}" data-cfg="{data}">'
             f'<div class="imap-bar"><label>底图</label><select class="imap-src" aria-label="选择底图来源"></select>'
             f'<button type="button" class="btn sm imap-play">▶ 播放路线</button>'
             f'<span class="imap-st" aria-live="polite"></span></div>'
             f'<div class="imap-canvas" role="application" aria-label="{esc(title)}"></div>'
-            f'<p class="imap-foot">可切换 12 种全球底图；某一来源超时或出错时自动换下一个。全部失败则使用本站打包的 Natural Earth 离线矢量，地图不会空白。</p>'
+            f'<p class="imap-foot">可切换底图；网络不佳将自动回退。</p>'
             f'</div></div></section>')
 
 # ---------- schematics ----------
@@ -156,8 +156,9 @@ def all_maps():
     from common import md, tip
     out=[]
     out.append('<h2 id="m0">地图怎么用</h2>'+tip("key","双图并列，永不空白",
-        "左侧是离线概念图，把历史关系一次讲清；右侧是可缩放的真实地图。底图可在 **OpenStreetMap、CARTO、Esri 卫星/地形、OpenTopoMap、DARE 罗马帝国古图** 等来源间切换；某一来源失败会自动改用下一个，最后一档是本站打包的 Natural Earth 矢量。"))
-    out.append(tip("term","DARE 古图","Digital Atlas of the Roman Empire（哥德堡大学）按罗马帝国道路与地名绘图，看保罗时代的地理最直观。若此源超时，会自动切到现代底图或离线矢量。"))
+        "左侧概念图把历史关系一次讲清；右侧可缩放定位。"))
+    src("地图馆每张专题都是「概念讲解图 + 可切换底图的互动地图」。底图包括 OpenStreetMap、CARTO、Esri 卫星/地形、OpenTopoMap、DARE 罗马帝国古图等；某一来源失败会自动改用下一个，最后一档是本站打包的 Natural Earth 矢量。")
+    src("DARE（Digital Atlas of the Roman Empire，哥德堡大学）按罗马帝国道路与地名绘图；若此源超时，会自动切到现代底图或离线矢量。")
 
     # 1 empire
     cfg={"center":[36.2,26],"zoom":5,"prefer":"dare","areas":_areas(),

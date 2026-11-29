@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from common import md, esc, tip
+from common import src,  md, esc, tip
 
 from geo import bigmap, JOURNEYS
 from epi import GN
@@ -57,11 +57,11 @@ def gantt(eps):
     return s+'</svg>'
 def build(eps):
     b=[]
-    b.append('<h2 id="h1">一、时间线（主后 30–95）</h2><p class="note">年代为保守福音派与改革宗学者常用的近似值（多依据迦流铭文、使徒行传与教父记载），个别书卷有不同主张。</p>'+timeline())
+    b.append('<h2 id="h1">一、时间线（主后 30–95）</h2>'+src("时间线年代为保守福音派与改革宗学者常用的近似值（多依据迦流铭文、使徒行传与教父记载），个别书卷有不同主张。")+timeline())
     b.append('<h3 id="h1b">📊 21 卷书信写作年代图</h3><figure class="glass gwrap">'+gantt(eps)+'<figcaption>彩条颜色 = 书信组别（金：四大书信 · 蓝：帖撒罗尼迦 · 紫：狱中 · 绿：教牧 · 红：希伯来书 · 青：大公书信）</figcaption></figure>')
     b.append('<h2 id="h2">二、故事线：从五旬节到以弗所的约翰</h2><p>'+md("书信的“故事”藏在使徒行传与书信本身的线索里。把每卷书放回它的处境，“为什么写”就清楚了。")+'</p>'+story())
     lg="".join(f'<button class="lb on" data-l="{j}" style="--c:{c}">{n}</button>' for j,n,c,_ in JOURNEYS)+'<button class="lb on" data-l="ep" style="--c:#ffd36b">书信：写作地 → 收信地</button>'
-    b.append(f'<h2 id="h3">三、地图：保罗的行程与书信的路线</h2><div class="mapbox glass"><div class="maptools">{lg}<button class="lb play" id="playroutes">▶ 播放路线</button></div><p class="maphint">👉 手机上可左右滑动地图</p><div class="mapscroll" id="bigmap">{bigmap(eps)}</div><div id="cityinfo" class="cityinfo" aria-live="polite">点按地图上的城市，查看与它相关的书信。</div><p class="note">本图为离线静态总图（Natural Earth）。需要缩放、切换卫星/古图或查看行省、航海、七教会等专题，请到 <a href="maps.html">地图馆</a>：每张图都配有概念讲解图 + 可切换底图的互动地图（网络失败自动回退到离线矢量）。</p></div>')
+    b.append(f'<h2 id="h3">三、地图：保罗的行程与书信的路线</h2><div class="mapbox glass"><div class="maptools">{lg}<button class="lb play" id="playroutes">▶ 播放路线</button></div><p class="maphint">👉 手机上可左右滑动地图</p><div class="mapscroll" id="bigmap">{bigmap(eps)}</div><div id="cityinfo" class="cityinfo" aria-live="polite">点按地图上的城市，查看与它相关的书信。</div></div>'+src('本页总图为离线静态示意图（Natural Earth 数据投影）。行省范围与路线是教学示意，不是精密复原。专题互动地图见<a href="maps.html">地图馆</a>。'))
     b.append(tip("key","先走故事再看地图","时间线给你年代，故事线给你因果，地图给你地点。三者合在一起，书信才不再是抽象篇章。"))
     b.append('<p class="note"><a class="btn" href="maps.html">进入地图馆 →</a></p>')
     b.append('<h2 id="h4">四、收信地与文化区域</h2><h3 id="h4a">区域特征一览</h3><div class="tbl"><table><thead><tr><th>地区</th><th>主要城市</th><th>相关书信</th><th>社会文化特征</th><th>宗教环境</th></tr></thead><tbody>'+"".join(f'<tr><td><b>{a}</b></td><td>{c}</td><td>{d}</td><td>{e}</td><td>{f}</td></tr>' for a,c,d,e,f in REG)+'</tbody></table></div>')
@@ -70,4 +70,9 @@ def build(eps):
              +''.join(f'<div class="fstep"><span class="n">{i}</span>{t}</div>'+('<i class="farr">➜</i>' if i<5 else '')
                       for i,t in enumerate(["罗马和平：道路与海运", "共同语言：希腊文（七十士译本）", "会堂网络：先是犹太人", "城市家庭教会：书信被宣读", "逼迫与寄居：把认信炼成盼望"], start=1))
              +'</div>')
+    b.append('<h3 id="h5c">三重空间：书信怎样走路</h3><div class="space3">'
+             '<div class="sp"><span>🕍</span><b>会堂网络</b><p>福音先进入犹太人的会堂，书信也常顺着这条已有的交通与敬拜网络走。</p></div>'
+             '<div class="sp"><span>🛣️</span><b>罗马道路与海运</b><p>罗马和平提供道路、海路和共同希腊文，使一封信可以在数周内抵达另一座城。</p></div>'
+             '<div class="sp"><span>🏠</span><b>城市家庭教会</b><p>收信人不是一座大殿，而是在家里聚集的会众：信被当众宣读，然后传抄、保存、再送出。</p></div>'
+             '</div>')
     return "".join(b)

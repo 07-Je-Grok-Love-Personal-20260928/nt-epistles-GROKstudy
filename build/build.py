@@ -14,7 +14,19 @@ byid = {e["id"]: e for e in EPS}; CAN = [byid[i] for i in order]
 def grp(fn, title, sub, eps, intro):
     body = f'<h2 id="ov">🗂️ 本组总览</h2><div class="card glass"><p>{intro}</p></div>' + mindtree(title, eps) + gtable(eps) + "".join(epistle(e) for e in eps)
     W(fn, page(fn, title, sub, body))
+def convert_vs(html):
+    import vref, common, re as _re
+    def repl(m):
+        label=_re.sub(r"<[^>]+>","",m.group(1))
+        parsed=common.parse_ref(label)
+        if parsed: return common.vr_span(label, parsed)
+        return m.group(0)
+    return _re.sub(r'<button type="button" class="vs"[^>]*>([^<]*)</button>', repl, html)
 def W(fn, html):
+    import vref
+    html=vref.wrap(html)
+    html=convert_vs(html)
+    vref.STATS["pages"][fn]=vref.STATS.get("pages",{}).get(fn,0)
     open(os.path.join(D, fn), "w", encoding="utf-8").write(html); print("wrote", fn, len(html)//1024, "KB")
 W("index.html", page("index.html", "新约书信深读", "罗马书到犹大书 21 卷 · 整本圣经与圣约 · 时间故事地图 · 欧陆改革宗 · 三项联合信条与三大信经逐字对照", p_misc.index(CAN), "home"))
 W("bible.html", page("bible.html", "整本圣经与圣约", "先看全景：书信在创造—堕落—救赎—成全的救赎历史与恩典之约中的位置", p_whole.build()))
@@ -37,4 +49,7 @@ stats_f = os.path.join(ROOT, "build", "verify_stats.json")
 stats = json.load(open(stats_f)) if os.path.exists(stats_f) else [["状态", "尚未运行 verify.py"]]
 W("sources.html", page("sources.html", "来源 · 校验", "引用来源、逐字校验结果、局限说明与版本记录", p_misc.sources(stats)))
 open(os.path.join(D, ".nojekyll"), "w").write("")
+import vref, rcuv, json as _json
+stats_r=rcuv.build_json(D, os.path.join(ROOT,"build","vstats.json"))
 print("quotes:", len(QUOTES))
+print("vrefs found", vref.STATS["refs"], "unique", len(vref.REFS), "rcuv", stats_r)
