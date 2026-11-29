@@ -1,10 +1,10 @@
-# 新约书信深读-20261129-v5.0.0-GROKstudy
+# 新约书信深读-20261129-v5.0.1-GROKstudy
 
 > **主题**：圣经《新约书信》全部 21 卷（罗马书—犹大书）深度解读 · 欧陆改革宗正统 · 圣经神学与圣约神学  
-> **时间**：2026-11-29（上海时间，UTC+8）　**版本**：v5.0.0　**标识**：GROKstudy  
+> **时间**：2026-11-29（上海时间，UTC+8）　**版本**：v5.0.1　**标识**：GROKstudy  
 > 固定还原点：v1.0.0（2026-10-23）、v2.0.0（2026-11-14）、v3.0.0（2026-11-14）、v4.0.0（2026-11-29）标签仍保留，可随时回退。
 
-## 🔗 本版（v5.0.0）链接
+## 🔗 本版（v5.0.1）链接
 
 | 平台 | 链接 |
 |---|---|
@@ -12,11 +12,19 @@
 | Surge | https://nt-epistles-20261129-v5-grokstudy.surge.sh |
 | Netlify | https://nt-epistles-20261129-v5-grokstudy.netlify.app |
 | 源代码仓库 | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy |
-| v5.0.0 发布 | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v5.0.0 |
+| v5.0.1 发布 | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v5.0.1 |
+| v5.0.0 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v5.0.0 |
 | v4.0.0 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v4.0.0 |
 | v3.0.0 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v3.0.0 |
 | v2.0.0 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v2.0.0 |
 | v1.0.0 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v1.0.0 |
+
+## ✨ v5.0.1 更新说明（相对 v5.0.0）
+
+1. **铺满手机全宽**：记忆地图面板在窄屏取消 `max-width:100%` 对负 margin 的约束，左右贴齐屏幕边缘；面板内边距 10px（总内边距 ≤12px）。主栏 `--page-pad` 在 600px 以下为 10px，首页书卷卡片等网格同步收紧。
+2. **说明下沉**：33 张地图上的「图标与标题为本站学习辅助…」等说明从正文撤下，只保留分类色点图例；完整说明在页脚「来源与说明」。
+3. **入场加快**：图块入场总时长 ≤250ms（160ms + 延迟上限 80ms），起点接近全不透明，滚动进入即可读。QA / 截图在动画结束后的稳定态拍摄。
+4. **手机字号**：一屏图块标题由 9px 调到 10.5px，编号与图标略增，仍尽量一屏看完。
 
 ## ✨ v5.0.0 更新说明（相对 v4.0.0）
 
@@ -63,7 +71,8 @@
 - 信条引文：93 块 / 122 段，与 ccifellowship.org 现场页面及本地 JSON **122/122 逐字通过**；三大信经背诵版 3/3；威斯敏斯特 9/9；正文引号片段（≥7 字）未匹配 0 处。
 - 经文引用：1119 处解析并包裹，764 个不重复出处，构建缺失 0。
 - Playwright 视口：360、390、768、1024、1440、1920；12 页展开折叠块后无横向溢出 / 页头重叠 / JS 错误。390 与 1440 下切换全部 33 张地图的五种看法，无溢出、无截断省略号。目录拖宽 / 折叠 / 抽屉仍通过。
-- 手机 390×844：默认一屏图块组件高度均可放入视口（21 卷约 405 px，信经条款 34 块约 642 px，时间线 31 块约 571 px；视口 844 px，顶栏约 58 px）。
+- v5.0.1 复查：360、390、768、1440 下全部 33 张地图 × 五种看法通过（无溢出、无右槽、无正文说明残片）；手机面板左右贴边、内边距 10px；书卷卡片网格内边距 10px。
+- 手机 390×844：默认一屏图块组件高度均可放入视口（21 卷约 393 px，信经条款与时间线仍一屏可尽；视口 844 px，顶栏约 58 px）。
 
 ## 📚 页面
 
@@ -84,7 +93,8 @@ python3 tools/qa.py         # Playwright
 
 | 版本 | 日期 | 说明 | 访问 |
 |---|---|---|---|
-| v5.0.0 | 2026-11-29（上海时间） | 各模块五种看法的图标记忆地图；点按跳转；入场与切换动画 | [Pages](https://07-je-grok-love-personal-20260928.github.io/nt-epistles-GROKstudy/) · [Surge](https://nt-epistles-20261129-v5-grokstudy.surge.sh) · [Netlify](https://nt-epistles-20261129-v5-grokstudy.netlify.app) |
+| v5.0.1 | 2026-11-29（上海时间，UTC+8） | 手机全宽记忆地图与卡片；说明下沉页脚；入场 ≤250ms；图块字号略增 | [Pages](https://07-je-grok-love-personal-20260928.github.io/nt-epistles-GROKstudy/) · [Surge](https://nt-epistles-20261129-v5-grokstudy.surge.sh) · [Netlify](https://nt-epistles-20261129-v5-grokstudy.netlify.app) · [标签](https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v5.0.1) |
+| v5.0.0 | 2026-11-29（上海时间） | 各模块五种看法的图标记忆地图；点按跳转；入场与切换动画 | [Pages](https://07-je-grok-love-personal-20260928.github.io/nt-epistles-GROKstudy/) · [Surge](https://nt-epistles-20261129-v5-grokstudy.surge.sh) · [Netlify](https://nt-epistles-20261129-v5-grokstudy.netlify.app) · [标签](https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v5.0.0) |
 | v4.0.0 | 2026-11-29（上海时间） | 来源说明下沉到页脚；全部出处可点按弹出和合本修订版；21 卷核心模块 | [Surge v4](https://nt-epistles-20261129-v4-grokstudy.surge.sh) · [Netlify v4](https://nt-epistles-20261129-v4-grokstudy.netlify.app) · [标签](https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v4.0.0) |
 | v3.0.0 | 2026-11-14（台北时间） | 三级可折叠、可横向拖宽目录；原生滚动；滚动时暂停云层 | [Surge v3](https://nt-epistles-20261114-v3-grokstudy.surge.sh) · [Netlify v3](https://nt-epistles-20261114-v3-grokstudy.netlify.app) · [标签](https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v3.0.0) |
 | v2.0.0 | 2026-11-14（台北时间） | 地图馆、多源底图自动回退、离线矢量兜底、笔记六色标记 | [Surge v2](https://nt-epistles-20261114-v2-grokstudy.surge.sh) · [Netlify v2](https://nt-epistles-20261114-v2-grokstudy.netlify.app) · [标签](https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v2.0.0) |

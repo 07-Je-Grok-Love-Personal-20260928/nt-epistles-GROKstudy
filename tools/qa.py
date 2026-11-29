@@ -60,14 +60,125 @@ async def interact(pg, fname):
             await sel.select_option("carto"); await pg.wait_for_timeout(400)
             await sel.select_option("offline"); await pg.wait_for_timeout(300)
     except Exception: pass
-    for b in (await pg.locator(".rmodes button").all())[:3]:
-        try:
-            if await b.is_visible(): await b.click(timeout=1500)
-        except Exception: pass
+    try:
+        for b in (await pg.locator(".rmodes button").all())[:3]:
+            try:
+                if await b.is_visible(): await b.click(timeout=1500)
+            except Exception: pass
+    except Exception: pass
     try:
         if await pg.locator("#qznext").count() and await pg.locator("#qznext").is_visible():
             await pg.locator("#qznext").click(timeout=1500)
     except Exception: pass
+
+
+
+SETTLE_JS = """()=>{document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'));
+  document.querySelectorAll('.imm').forEach(e=>{e.classList.add('is-in');e.classList.remove('is-anim')});}"""
+
+async def settle(pg):
+    await pg.evaluate(SETTLE_JS)
+    await pg.wait_for_timeout(40)
+
+IMM_JS = r"""(maxInset)=>{
+  const de=document.documentElement, vw=de.clientWidth, vh=innerHeight;
+  const res={n:0, notes:0, gutter:[], inset:[], fit:[], clip:[], off:[], tabs:[]};
+  document.querySelectorAll('.imm').forEach((el,i)=>{
+    res.n++;
+    if(el.querySelector('.icm-n')) res.notes++;
+    const tabs=el.querySelectorAll('.imm-tab');
+    if(tabs.length<5) res.tabs.push(i+':'+tabs.length);
+    const r=el.getBoundingClientRect();
+    if(vw<=600){
+      const L=r.left, R=vw-r.right;
+      if(Math.abs(L)>2 || Math.abs(R)>2) res.gutter.push(i+':L'+Math.round(L)+'R'+Math.round(R));
+      const pl=parseFloat(getComputedStyle(el).paddingLeft)||0;
+      const pr=parseFloat(getComputedStyle(el).paddingRight)||0;
+      if(pl>maxInset+0.5 || pr>maxInset+0.5) res.inset.push(i+':pad '+pl+'/'+pr);
+    }
+    const on=el.querySelector('.imm-tab.on, .imm-tab[aria-selected="true"]');
+    const pane=on && on.getAttribute('data-pane');
+    if(vw<=400 && (!pane || pane==='fit') && r.height>vh-58+2)
+      res.fit.push(i+':h'+Math.round(r.height));
+    const vis=el.querySelector('.imm-pane:not([hidden])')||el;
+    vis.querySelectorAll('.icm-t small, .mmap-kw span, .icm-t, .mmap-kw').forEach(n=>{
+      const s=getComputedStyle(n);
+      if(s.webkitLineClamp && s.webkitLineClamp!=='none' && s.webkitLineClamp!=='unset' && n.scrollHeight>n.clientHeight+3)
+        res.clip.push((n.textContent||'').slice(0,16));
+    });
+  });
+  if(vw<=600){
+    document.querySelectorAll('.bgrid').forEach((g,i)=>{
+      const r=g.getBoundingClientRect();
+      if(r.width && (r.left>maxInset+1 || vw-r.right>maxInset+1))
+        res.inset.push('bgrid'+i+':L'+Math.round(r.left)+'R'+Math.round(vw-r.right));
+    });
+  }
+  document.querySelectorAll('.imm, .imm *').forEach(n=>{
+    const r=n.getBoundingClientRect(); if(!r.width||!r.height) return;
+    const pos=getComputedStyle(n).position; if(pos==='fixed'||pos==='sticky') return;
+    if(n.closest && (n.closest('#tocwrap')||n.closest('#immpop'))) return;
+    if(r.right>vw+2||r.left<-2) res.off.push(((n.className||n.tagName)+'').toString().slice(0,40));
+  });
+  res.clip=res.clip.slice(0,6); res.off=res.off.slice(0,6);
+  return res;
+}"""
+
+async def imm_qa(browser, port, bad, rep):
+    """All memory maps × modes at 360/390/768/1440; gutter, notes, overflow, one-screen fit."""
+    views=((360,800),(390,844),(768,1024),(1440,900))
+    issues=[]; maps_seen=0
+    pages=[f for f in sorted(os.listdir(D)) if f.endswith('.html')]
+    for w,h in views:
+        ctx=await browser.new_context(viewport={"width":w,"height":h})
+        pg=await ctx.new_page()
+        for f in pages:
+            await pg.goto(f"http://127.0.0.1:{port}/{f}", wait_until="domcontentloaded", timeout=45000)
+            await settle(pg)
+            n=await pg.locator('.imm').count()
+            if n==0:
+                issues.append(f'{w}/{f} no-imm'); continue
+            if w==390: maps_seen += n
+            imms=pg.locator('.imm')
+            for mi in range(n):
+                imm=imms.nth(mi)
+                tabs=imm.locator('.imm-tab')
+                tc=await tabs.count()
+                if tc<5:
+                    issues.append(f'{w}/{f} imm{mi} tabs={tc}')
+                for ti in range(tc):
+                    try:
+                        await tabs.nth(ti).click(timeout=2000)
+                    except Exception:
+                        issues.append(f'{w}/{f} imm{mi} tab{ti} click')
+                        continue
+                    await pg.wait_for_timeout(40)
+                    await settle(pg)
+                    r=await pg.evaluate(IMM_JS, 12)
+                    # one-screen fit only for default (first) tab on phone
+                    if not (w in (360,390) and ti==0):
+                        r['fit']=[]
+                    # gutter / inset only meaningful on phone widths
+                    if w>600:
+                        r['gutter']=[]; r['inset']=[]
+                    badbits=[]
+                    if r['notes']: badbits.append('notes')
+                    if r['gutter']: badbits.append('gutter '+str(r['gutter'][:2]))
+                    if r['inset']: badbits.append('inset '+str(r['inset'][:2]))
+                    if r['fit']: badbits.append('fit '+str(r['fit'][:2]))
+                    if r['off']: badbits.append('off '+str(r['off'][:2]))
+                    if r['clip']: badbits.append('clip '+str(r['clip'][:2]))
+                    if badbits:
+                        issues.append(f"{w}/{f} imm{mi} tab{ti} "+'; '.join(badbits))
+        await ctx.close()
+    # uniqueness: 33 maps counted on 390 pass
+    if maps_seen!=33:
+        issues.append(f'map-count {maps_seen}!=33')
+    ok=not issues
+    if not ok: bad += 1
+    rep['imm-qa']={'ok':ok,'maps':maps_seen,'issues':issues[:40],'issue_n':len(issues)}
+    print('IMM_QA', 'OK' if ok else 'BAD', 'maps', maps_seen, 'issues', len(issues), issues[:12])
+    return bad
 
 
 async def toc_qa(pg, port, bad, rep):
@@ -376,18 +487,35 @@ async def main():
             errors=[]
             pg.on("pageerror", lambda e: errors.append(str(e)))
             for f in PAGES:
-                await pg.goto(f"http://127.0.0.1:{PORT}/{f}",wait_until="domcontentloaded",timeout=45000)
-                await pg.evaluate("document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'))")
-                await pg.wait_for_timeout(80)
-                await interact(pg, f)
-                await pg.wait_for_timeout(80)
-                r=await pg.evaluate(JS)
-                r["errs"]=errors[:]; errors.clear()
-                ok = r["sw"]<=r["vw"]+1 and not r["off"] and not r["clip"] and not r["hdr"] and not r["errs"]
-                bad += (not ok); rep[f"{w}/{f}"]=r
-                print(("OK " if ok else "BAD"),w,f,"sw",r["sw"], r["off"][:2], r["clip"][:2], r["hdr"], r["errs"][:1])
-                if w in (390,1440) and f in ("index.html","maps.html","paul-major.html","creeds.html","memory.html"):
-                    await pg.screenshot(path=os.path.join(OUT,f"{w}-{f[:-5]}.png"))
+                try:
+                    await pg.goto(f"http://127.0.0.1:{PORT}/{f}",wait_until="domcontentloaded",timeout=45000)
+                    await settle(pg)
+                    await interact(pg, f)
+                    await pg.wait_for_timeout(80)
+                    r=await pg.evaluate(JS)
+                    r["errs"]=errors[:]; errors.clear()
+                    ok = r["sw"]<=r["vw"]+1 and not r["off"] and not r["clip"] and not r["hdr"] and not r["errs"]
+                    bad += (not ok); rep[f"{w}/{f}"]=r
+                    print(("OK " if ok else "BAD"),w,f,"sw",r["sw"], r["off"][:2], r["clip"][:2], r["hdr"], r["errs"][:1])
+                    if w in (390,1440) and f in ("index.html","maps.html","paul-major.html","creeds.html","memory.html"):
+                        await settle(pg)
+                        await pg.screenshot(path=os.path.join(OUT,f"{w}-{f[:-5]}.png"))
+                except Exception as ex:
+                    bad += 1; rep[f"{w}/{f}"]={"ok":False,"error":str(ex)[:200]}
+                    print("BAD",w,f,"EX",type(ex).__name__,str(ex)[:120])
+                    try:
+                        await ctx.close()
+                    except Exception: pass
+                    try:
+                        probe=await b.new_context(viewport={"width":1,"height":1})
+                        await probe.close()
+                    except Exception:
+                        try: await b.close()
+                        except Exception: pass
+                        b=await p.chromium.launch(args=["--disable-dev-shm-usage"])
+                    ctx=await b.new_context(viewport={"width":w,"height":h})
+                    pg=await ctx.new_page()
+                    errors=[]; pg.on("pageerror", lambda e: errors.append(str(e)))
             await ctx.close()
         # second pass on 390 & 1440 (interaction again)
         for w,h in ((390,844),(1440,900)):
@@ -416,6 +544,8 @@ async def main():
         pg=await ctx.new_page()
         bad=await verse_qa_mobile(pg, PORT, bad, rep)
         await ctx.close()
+        # v5.0.1 memory maps: all maps × modes at 360/390/768/1440
+        bad = await imm_qa(b, PORT, bad, rep)
         # tile failure fallback
         ctx=await b.new_context(viewport={"width":1440,"height":900})
         pg=await ctx.new_page()

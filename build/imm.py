@@ -65,15 +65,15 @@ def band(name, cap, col, inner):
         f'<h5>{_esc(name)} <small>{_esc(cap)}</small></h5>{inner}</div>'
     )
 
-def wrap(kind, title, keys, names, views, note):
+def wrap(kind, title, keys, names, views, note=None):
+    # 说明文字下沉到页脚「来源与说明」（BASE_NOTES），图上只保留分类色点图例。
     return (
-        f'<div class="imm imm-{kind} reveal" data-imm="{kind}">'
+        f'<div class="imm imm-{kind}" data-imm="{kind}">'
         f'<div class="imm-h"><b>{_esc(title)}</b>{keyhtml(keys)}</div>'
-        f'{tabs(names)}{panes(views)}'
-        f'<p class="icm-n">{note}</p></div>'
+        f'{tabs(names)}{panes(views)}</div>'
     )
 
-NOTE = '图标与标题为本站学习辅助，不是信条原文。点按图块可看说明并跳到对应章节。短标题完整显示，不截断。'
+NOTE = ''
 
 # ---------- helpers for epistles ----------
 def span_of(r, ch):

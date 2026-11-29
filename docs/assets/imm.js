@@ -1,4 +1,4 @@
-/* 新约书信深读 v5.0.0 · 图标记忆地图：看法切换、入场动画（进入视口后）、图块说明浮层 */
+/* 新约书信深读 v5.0.1 · 图标记忆地图：看法切换、入场动画（≤250ms，进入视口后）、图块说明浮层 */
 (function(){
   'use strict';
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,8 +30,10 @@
       ents.forEach(function(en){
         if(!en.isIntersecting) return;
         en.target.classList.add('is-in');
-        if(!reduce && !document.documentElement.classList.contains('is-scrolling'))
+        if(!reduce && !document.documentElement.classList.contains('is-scrolling')){
           en.target.classList.add('is-anim');
+          setTimeout(function(){ en.target.classList.remove('is-anim'); }, 260);
+        }
         io.unobserve(en.target);
       });
     },{rootMargin:'80px 0px',threshold:0.05});

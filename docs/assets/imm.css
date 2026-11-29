@@ -1,4 +1,4 @@
-/* v5 图标记忆地图（imm）：避开地理图 .mmap。短标题不截断；默认 6 列一屏。 */
+/* v5.0.1 图标记忆地图（imm）：避开地理图 .mmap。短标题不截断；默认 6 列一屏。 */
 .imm{margin:12px 0 18px;padding:12px 10px 14px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--glass) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:100%;box-sizing:border-box}
 .imm-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px}
 .imm-h>b{font-size:.95rem;color:var(--gold);font-weight:800}
@@ -7,8 +7,8 @@
 .imm-tab.on,.imm-tab[aria-selected=true]{background:color-mix(in srgb,var(--gold) 22%,transparent);border-color:color-mix(in srgb,var(--gold) 55%,transparent);font-weight:700}
 .imm-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .imm-pane[hidden]{display:none !important}
-.imm-pane.is-enter{animation:imm-pane .28s ease both}
-@keyframes imm-pane{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.imm-pane.is-enter{animation:imm-pane .2s ease both}
+@keyframes imm-pane{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .icm-k{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:.8rem;color:var(--mut)}
 .icm-k span{display:inline-flex;align-items:center;gap:5px}
 .icm-k i{width:10px;height:10px;border-radius:3px;background:var(--c);display:inline-block}
@@ -23,10 +23,10 @@
 .icm-t::before{content:attr(data-e);grid-row:1/3;font-style:normal;font-size:1.35rem;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .icm-t b{font-size:.78rem;color:var(--mut);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 .icm-t small{font-size:.8rem;line-height:1.35;color:var(--fg);overflow-wrap:anywhere;word-break:break-word;white-space:normal}
-.icm-fit .icm-t,a.icm-fit-t{display:grid!important;grid-template-columns:1fr!important;grid-template-rows:auto auto 1fr!important;gap:0!important;text-align:center;padding:3px 2px 4px!important;min-height:0!important;overflow:visible!important}
-.icm-fit .icm-t::before,a.icm-fit-t::before{grid-row:auto;font-size:13px!important;line-height:1!important}
-.icm-fit .icm-t b,a.icm-fit-t b{font-size:.65rem!important;line-height:1.1}
-.icm-fit .icm-t small,a.icm-fit-t small,.mmap-kw span{-webkit-line-clamp:unset!important;line-clamp:unset!important;display:block!important;max-height:none!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;font-size:9px!important;line-height:1.15!important;word-break:break-word}
+.icm-fit .icm-t,a.icm-fit-t{display:grid!important;grid-template-columns:1fr!important;grid-template-rows:auto auto 1fr!important;gap:0!important;text-align:center;padding:4px 2px 5px!important;min-height:0!important;overflow:visible!important}
+.icm-fit .icm-t::before,a.icm-fit-t::before{grid-row:auto;font-size:15px!important;line-height:1!important}
+.icm-fit .icm-t b,a.icm-fit-t b{font-size:.7rem!important;line-height:1.15}
+.icm-fit .icm-t small,a.icm-fit-t small,.mmap-kw span{-webkit-line-clamp:unset!important;line-clamp:unset!important;display:block!important;max-height:none!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;font-size:10.5px!important;line-height:1.2!important;word-break:break-word}
 .icm-full{grid-template-columns:repeat(auto-fill,minmax(8.2rem,1fr))!important;gap:6px!important}
 .mmap-band{margin:0 0 10px;padding:8px 8px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c,#888) 40%,transparent);background:color-mix(in srgb,var(--c,#888) 10%,transparent)}
 .mmap-band h5{margin:0 0 6px;font-size:.86rem}
@@ -37,19 +37,21 @@
 .mmap-kw span{min-width:0}
 .mmap-story .mmap-band{position:relative}
 .mmap-story .mmap-band + .mmap-band::before{content:"↓";display:block;text-align:center;opacity:.45;margin:-6px 0 6px;font-size:.8rem}
-/* 入场动画仅在进入视口且未滚动时播放，避免长页滚动中错落造成卡顿 */
+/* 入场：默认即可见；总时长 ≤250ms（160ms + 延迟上限 80ms）。滚动中关闭。 */
 .js .imm .icm-t,.js .imm .mmap-kw{opacity:1;transform:none}
 .js .imm.is-anim.is-in .imm-pane:not([hidden]) .icm-t,
-.js .imm.is-anim.is-in .imm-pane:not([hidden]) .mmap-kw{animation:imm-in .4s calc(var(--i,0)*12ms) both}
-@keyframes imm-in{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.js .imm.is-anim.is-in .imm-pane:not([hidden]) .mmap-kw{animation:imm-in .16s min(calc(var(--i,0)*4ms),80ms) both}
+@keyframes imm-in{from{opacity:.88;transform:translateY(4px)}to{opacity:1;transform:none}}
 html.is-scrolling .imm .icm-t,html.is-scrolling .imm .mmap-kw{animation:none!important;opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
   .imm,.icm-t,.mmap-kw,.imm-tab,.imm-pane{animation:none!important;transition:none!important}
 }
 @media (max-width:600px){
-  .imm{margin-left:calc(-1 * clamp(14px,3vw,48px));margin-right:calc(-1 * clamp(14px,3vw,48px));border-radius:0;border-left:0;border-right:0;padding:8px 8px 10px}
-  .imm-h>b{font-size:.88rem}
-  .imm-tab{padding:3px 8px;font-size:.72rem}
+  /* 取消 max-width:100%，避免负 margin 右侧被当作超约束丢掉，造成右槽。 */
+  .imm{margin:8px calc(-1 * var(--page-pad,10px)) 14px;max-width:none;width:auto;border-radius:0;border-left:0;border-right:0;padding:8px 10px 10px}
+  .imm-h>b{font-size:.9rem}
+  .imm-tab{padding:3px 8px;font-size:.74rem}
+  .icm-k{font-size:.78rem}
 }
 /* 迷你说明浮层 */
 #immpop{position:fixed;z-index:80;max-width:min(360px,92vw);padding:12px 14px 10px;border-radius:16px;background:color-mix(in srgb,var(--bg2) 78%,transparent);border:1px solid var(--line);box-shadow:var(--sh);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);color:var(--fg)}

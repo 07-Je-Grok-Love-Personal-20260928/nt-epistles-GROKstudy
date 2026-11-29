@@ -1,6 +1,6 @@
 /* 新约书信深读 GROKstudy v1.0.0 */
 :root{--bg:#06091a;--bg2:#10162c;--fg:#f3f1ff;--mut:#9aa3c0;--line:rgba(255,255,255,.13);--glass:rgba(18,26,52,.82);--glass2:rgba(255,255,255,.10);
---gold:#ffc44d;--coral:#ff5a7a;--cov:#c084fc;--term:#2ee6c7;--blue:#5eb0ff;--green:#3ee0a0;--app:#4ade80;--mnemo:#ff9f43;--sh:0 8px 24px rgba(0,0,0,.28);--r:18px;--tocw:300px;--rose:#ff7ab6;--sky:#7dd3fc;--hh:58px;
+--gold:#ffc44d;--coral:#ff5a7a;--cov:#c084fc;--term:#2ee6c7;--blue:#5eb0ff;--green:#3ee0a0;--app:#4ade80;--mnemo:#ff9f43;--sh:0 8px 24px rgba(0,0,0,.28);--r:18px;--tocw:300px;--rose:#ff7ab6;--sky:#7dd3fc;--hh:58px;--page-pad:clamp(14px,3vw,48px);
 --f:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC","WenQuanYi Micro Hei",system-ui,sans-serif;--fs:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",STSong,serif}
 [data-theme=light]{--bg:#f6eee0;--bg2:#fffaf2;--fg:#1a1f33;--mut:#5b6478;--line:rgba(20,30,60,.12);--glass:rgba(255,253,248,.92);--glass2:rgba(255,255,255,.9);--gold:#c47b00;--coral:#d64545;--cov:#7c4dff;--term:#0f8b7e;--blue:#1f6fd1;--green:#18885a;--app:#157a3a;--mnemo:#c05612;--sh:0 10px 28px rgba(40,40,80,.10)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh) + 14px);-webkit-text-size-adjust:100%}
@@ -58,7 +58,7 @@ html.toc-dragging #tocwrap,html.toc-dragging main{transition:none}
 .hnum{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums;margin-right:.15em}
 h2 .hnum,h3 .hnum,h4 .hnum{font-family:var(--f)}
 #scrim{display:none}
-main{margin-left:var(--tocw);padding:0 clamp(14px,3vw,48px) 40px;transition:margin .32s;min-width:0}
+main{margin-left:var(--tocw);padding:0 var(--page-pad) 40px;transition:margin .32s;min-width:0}
 .toc-off #tocwrap{transform:translateX(-102%)}.toc-off main{margin-left:0}
 @media (max-width:1100px){
   main{margin-left:0}
@@ -66,6 +66,7 @@ main{margin-left:var(--tocw);padding:0 clamp(14px,3vw,48px) 40px;transition:marg
   html.toc-open #tocwrap,html.toc-open.toc-off #tocwrap{transform:none}
   .toc-open #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:39}
 }
+@media (max-width:600px){:root{--page-pad:10px}main{padding-left:10px;padding-right:10px}}
 @media (max-width:1280px){.mainnav a{font-size:13px;padding:6px 8px}}
 @media (max-width:900px){.mainnav{display:none}#navbtn{display:grid;margin-left:auto}}
 /* hero */

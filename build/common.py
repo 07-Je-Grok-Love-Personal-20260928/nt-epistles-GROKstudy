@@ -2,7 +2,7 @@
 import json, re, html as H
 from bible import verses
 CCI = "/workspace/cci"
-VER = "v5.0.0"; DATE = "2026-11-29"; ASSET_V = "20261129b"
+VER = "v5.0.1"; DATE = "2026-11-29"; ASSET_V = "20261129c"
 def strip(t): return re.sub(r'\^\d+', '', t)
 _c = json.load(open(f"{CCI}/creeds.json")); _h = json.load(open(f"{CCI}/heidelberg.json"))
 _b = json.load(open(f"{CCI}/belgic.json")); _d = json.load(open(f"{CCI}/dort.json"))
@@ -27,7 +27,7 @@ BASE_NOTES=[
 "弹出经文为<strong>和合本修订版（RCUV，2010）</strong>简体文本，离线打包；原始 JSON 来自信望爱站 bible.fhl.net（version=rcuv）。正文中先前核对过的引文摘句仍为和合本（CUV），与弹出层版本可能用词不同。",
 "地图上的行省范围、航线与箭头是教学示意，不是精密复原的古代道路。互动底图可在 OpenStreetMap、CARTO、Esri、OpenTopoMap、DARE 等来源间切换；某一来源失败会自动改用下一个，全部失败则使用本站打包的 Natural Earth 矢量（公有领域）。概念讲解图为离线 SVG，不依赖网络。",
 "年代采用保守福音派与改革宗学者常用的近似值（多依据迦流铭文、使徒行传与教父记载），个别书卷有不同主张。",
-"图标记忆地图的图块标题与图标为本站学习辅助，不是信条或圣经原文；点按图块可查看说明并跳到对应章节。"
+"图标记忆地图的图块标题与图标为本站学习辅助，不是信条或圣经原文；点按图块可查看说明并跳到对应章节。短标题完整显示，不截断。"
 ,"讲解、图表、口诀与记忆钩为本站学习整理，不是任何教会的正式文件；权威在圣经，其次在教会公认的信条。"
 ]
 def src(html):
