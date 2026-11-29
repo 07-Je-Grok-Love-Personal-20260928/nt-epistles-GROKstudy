@@ -139,7 +139,7 @@ def wrap_text(t,ctx):
 TAGRE=re.compile(r'(<!--.*?-->|<[^>]+>)',re.S)
 VOID={'br','img','input','meta','link','hr','wbr','source','col','area'}
 SKIPT={'a','svg','script','style','textarea','button','code','pre','title','sup','select','option','label','input','head','nav'}
-SKIPC=re.compile(r'class="[^"]*\b(?:mersvg|mer|quiz|vv|toc|toc-l|toc-g|crumb|pnx|fab|tpanel|chips|navtab|vr|leg|legend-em|cci|rbody|srcbox)\b[^"]*"|id="(?:toc|toc-page|toc-global|tocwrap)"')
+SKIPC=re.compile(r'class="[^"]*\b(?:mersvg|mer|quiz|vv|toc|toc-l|toc-g|crumb|pnx|fab|tpanel|chips|navtab|vr|leg|legend-em|cci|rbody|srcbox|imm|imm-tab|imm-h|icm-t|icm-fit|mmap-kw|icm-n)\b[^"]*"|id="(?:toc|toc-page|toc-global|tocwrap)"')
 def wrap(h):
     s=h.find('<main'); e=h.rfind('</main>')
     if s<0: return h

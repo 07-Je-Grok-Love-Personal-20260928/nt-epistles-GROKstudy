@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from common import src,  md, esc, cq, wq, verse_card
+from imm import map_bible
 def eras():
     E=[("🌳","创造","创1–2","神与人立约的起点；人按神形像被造","罗1:20；罗5:12-14；林前15:45"),
        ("🍎","堕落","创3","第一亚当失败；女人后裔的应许（创3:15）","罗5:12-21；罗16:20；提前2:13-14"),
@@ -37,7 +38,7 @@ def covflow():
     return s+'</div><p class="note">同一个恩典之约（应许的实质都是基督），在不同时代以不同方式施行；新约是成全，不是替换另一个得救之道。</p>'
 def build():
     b=[]
-    b.append('<h2 id="w1">一、先跳出框架：书信在整本圣经中的位置</h2>')
+    b.append('<h2 id="w1">一、先跳出框架：书信在整本圣经中的位置</h2>'+map_bible())
     b.append('<h3 id="w1a">📚 正典中的 21 卷书信</h3>')
     b.append('<div class="canon glass reveal"><div class="cz ot"><b>旧约 39 卷</b><span>律法 · 历史 · 诗歌 · 先知</span><em>应许 · 影儿 · 预言</em></div><div class="cz gos"><b>四福音</b><span>基督的生平、死与复活</span><em>应验的事件</em></div><div class="cz act"><b>使徒行传</b><span>圣灵与教会的扩展</span><em>书信的故事框架</em></div><div class="cz ep"><b>书信 21 卷</b><span>保罗 13 · 希伯来书 · 大公 7</span><em>事件的意义与生活</em></div><div class="cz rev"><b>启示录</b><span>终局</span><em>完成</em></div></div>')
     b.append('<p>比利时信条第四条列明正典书卷，书信的排列是：</p>'+cq(("bc",4,"使徒保罗的十三卷书信，即罗马书、哥林多前后书、加拉太书、以弗所书、腓立比书、歌罗西书、帖撒罗尼迦前后书、提摩太前后书、提多书、腓利门书；希伯来书；另外还有七卷书信，即雅各书、彼得前后书、约翰一书、约翰二书、约翰三书、犹大书；")))

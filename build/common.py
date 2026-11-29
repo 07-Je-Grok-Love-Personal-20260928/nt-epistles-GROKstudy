@@ -2,7 +2,7 @@
 import json, re, html as H
 from bible import verses
 CCI = "/workspace/cci"
-VER = "v4.0.0"; DATE = "2026-11-29"; ASSET_V = "20261129a"
+VER = "v5.0.0"; DATE = "2026-11-29"; ASSET_V = "20261129b"
 def strip(t): return re.sub(r'\^\d+', '', t)
 _c = json.load(open(f"{CCI}/creeds.json")); _h = json.load(open(f"{CCI}/heidelberg.json"))
 _b = json.load(open(f"{CCI}/belgic.json")); _d = json.load(open(f"{CCI}/dort.json"))
@@ -27,7 +27,8 @@ BASE_NOTES=[
 "弹出经文为<strong>和合本修订版（RCUV，2010）</strong>简体文本，离线打包；原始 JSON 来自信望爱站 bible.fhl.net（version=rcuv）。正文中先前核对过的引文摘句仍为和合本（CUV），与弹出层版本可能用词不同。",
 "地图上的行省范围、航线与箭头是教学示意，不是精密复原的古代道路。互动底图可在 OpenStreetMap、CARTO、Esri、OpenTopoMap、DARE 等来源间切换；某一来源失败会自动改用下一个，全部失败则使用本站打包的 Natural Earth 矢量（公有领域）。概念讲解图为离线 SVG，不依赖网络。",
 "年代采用保守福音派与改革宗学者常用的近似值（多依据迦流铭文、使徒行传与教父记载），个别书卷有不同主张。",
-"讲解、图表、口诀与记忆钩为本站学习整理，不是任何教会的正式文件；权威在圣经，其次在教会公认的信条。"
+"图标记忆地图的图块标题与图标为本站学习辅助，不是信条或圣经原文；点按图块可查看说明并跳到对应章节。"
+,"讲解、图表、口诀与记忆钩为本站学习整理，不是任何教会的正式文件；权威在圣经，其次在教会公认的信条。"
 ]
 def src(html):
     """Register a provenance/disclaimer note; returns empty so it leaves the body."""
@@ -189,7 +190,7 @@ def page(fn, title, sub, body, hero_cls="", extra_head=""):
     return f"""<!doctype html><html lang="zh-CN" data-theme="night"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)} · 新约书信深读 GROKstudy</title><meta name="description" content="{esc(sub)}">
 <script>try{{var t=localStorage.getItem('nt-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('nt-toc')==='0')document.documentElement.classList.add('toc-off');var w=parseInt(localStorage.getItem('nt-tocw')||'0',10);if(w>=200&&w<=800)document.documentElement.style.setProperty('--tocw',w+'px')}}catch(e){{}}</script>
-<link rel="stylesheet" href="assets/style.css?v={ASSET_V}">{pref}{extra_head}</head><body>
+<link rel="stylesheet" href="assets/style.css?v={ASSET_V}"><link rel="stylesheet" href="assets/imm.css?v={ASSET_V}">{pref}{extra_head}</head><body>
 <a class="skip" href="#main">跳到正文</a>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div><div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div><div id="prog"></div>
 <header class="top"><button id="tocbtn" class="ib" aria-label="目录" title="显示/隐藏目录 (T)">☰</button><a class="brand" href="index.html">📖 新约书信<b>深读</b></a>
@@ -212,7 +213,7 @@ def page(fn, title, sub, body, hero_cls="", extra_head=""):
 {srcbox()}
 <footer class="foot glass"><p>新约书信深读 · nt-epistles-{DATE.replace("-","")}-{VER}-GROKstudy</p></footer>
 </main><button id="totop" class="fab" aria-label="回到顶部">↑</button>
-<script src="assets/app.js?v={ASSET_V}" defer></script><script src="assets/maps.js?v={ASSET_V}" defer></script><script src="assets/verse.js?v={ASSET_V}" defer></script></body></html>"""
+<script src="assets/app.js?v={ASSET_V}" defer></script><script src="assets/maps.js?v={ASSET_V}" defer></script><script src="assets/verse.js?v={ASSET_V}" defer></script><script src="assets/imm.js?v={ASSET_V}" defer></script></body></html>"""
 
 
 _W = json.load(open("/workspace/Westminster-Standards-GROKstudy/generator/data/standards.json"))

@@ -3,6 +3,7 @@ from common import src,  md, esc, tip
 
 from geo import bigmap, JOURNEYS
 from epi import GN
+from imm import map_history
 TL=[(30,"w","耶稣受死、复活、升天；五旬节圣灵降临（徒1–2）","约主后 30 或 33 年"),(34,"w","司提反殉道；信徒分散（徒7–8）",""),(34,"p","扫罗在大马士革路上归信（徒9）","约 33–35"),
     (37,"p","保罗首访耶路撒冷，回大数（加1:18-21）",""),(44,"w","希律亚基帕一世杀雅各（徒12）",""),(45,"g","📨 雅各书（约 45–49，耶路撒冷）",""),
     (46,"p","第一次宣教旅行（徒13–14）","约 46–48"),(48,"p","📨 加拉太书（安提阿，南加拉太说）","约 48–49"),(49,"w","革老丢逐犹太人出罗马（徒18:2）；耶路撒冷会议（徒15）",""),
@@ -57,7 +58,7 @@ def gantt(eps):
     return s+'</svg>'
 def build(eps):
     b=[]
-    b.append('<h2 id="h1">一、时间线（主后 30–95）</h2>'+src("时间线年代为保守福音派与改革宗学者常用的近似值（多依据迦流铭文、使徒行传与教父记载），个别书卷有不同主张。")+timeline())
+    b.append('<h2 id="h1">一、时间线（主后 30–95）</h2>'+map_history()+src("时间线年代为保守福音派与改革宗学者常用的近似值（多依据迦流铭文、使徒行传与教父记载），个别书卷有不同主张。")+timeline())
     b.append('<h3 id="h1b">📊 21 卷书信写作年代图</h3><figure class="glass gwrap">'+gantt(eps)+'<figcaption>彩条颜色 = 书信组别（金：四大书信 · 蓝：帖撒罗尼迦 · 紫：狱中 · 绿：教牧 · 红：希伯来书 · 青：大公书信）</figcaption></figure>')
     b.append('<h2 id="h2">二、故事线：从五旬节到以弗所的约翰</h2><p>'+md("书信的“故事”藏在使徒行传与书信本身的线索里。把每卷书放回它的处境，“为什么写”就清楚了。")+'</p>'+story())
     lg="".join(f'<button class="lb on" data-l="{j}" style="--c:{c}">{n}</button>' for j,n,c,_ in JOURNEYS)+'<button class="lb on" data-l="ep" style="--c:#ffd36b">书信：写作地 → 收信地</button>'

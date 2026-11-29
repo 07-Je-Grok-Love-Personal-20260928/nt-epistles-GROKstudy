@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 from common import src,  md, tip
 from mapsui import all_maps, letters_map
+from imm import map_maps
 def build(eps):
-    b=['<p class="lead">'+md("地图解决一个问题：**这些书信是在什么世界里写成、送给谁的。** 先看概念图抓住关系，再在真实地图上定位。")+'</p>']+ [src("本馆所有互动地图在瓦片源失败时，可回退到本站打包的 Natural Earth 离线矢量；概念图不依赖网络。")]
+    b=['<p class="lead">'+md("地图解决一个问题：**这些书信是在什么世界里写成、送给谁的。** 先看概念图抓住关系，再在真实地图上定位。")+'</p>', map_maps()]+ [src("本馆所有互动地图在瓦片源失败时，可回退到本站打包的 Natural Earth 离线矢量；概念图不依赖网络。")]
     b.append(all_maps())
     b.append(letters_map(eps))
     b.append('<h2 id="m8">读地图时要抓住的历史</h2>')

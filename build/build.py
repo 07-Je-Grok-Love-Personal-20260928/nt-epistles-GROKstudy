@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from common import page, QUOTES, VER, DATE
 from eps1 import EPS1; from eps2 import EPS2; from eps3 import EPS3
 from epi import epistle, mindtree, gtable, GN
+from imm import map_group
 import geo, p_whole, p_hist, p_doc, p_creed, p_mem, p_misc, p_maps
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "docs")
 os.makedirs(os.path.join(D, "assets", "geo"), exist_ok=True)
@@ -12,7 +13,7 @@ EPS = EPS1 + EPS2 + EPS3
 order = ["rom","1co","2co","gal","eph","php","col","1th","2th","1ti","2ti","tit","phm","heb","jas","1pe","2pe","1jn","2jn","3jn","jud"]
 byid = {e["id"]: e for e in EPS}; CAN = [byid[i] for i in order]
 def grp(fn, title, sub, eps, intro):
-    body = f'<h2 id="ov">🗂️ 本组总览</h2><div class="card glass"><p>{intro}</p></div>' + mindtree(title, eps) + gtable(eps) + "".join(epistle(e) for e in eps)
+    body = f'<h2 id="ov">🗂️ 本组总览</h2>' + map_group(eps, title) + f'<div class="card glass"><p>{intro}</p></div>' + mindtree(title, eps) + gtable(eps) + "".join(epistle(e) for e in eps)
     W(fn, page(fn, title, sub, body))
 def convert_vs(html):
     import vref, common, re as _re

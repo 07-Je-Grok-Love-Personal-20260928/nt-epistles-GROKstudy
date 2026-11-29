@@ -3,6 +3,7 @@ from common import md, esc, cq, verse_card, vtext, src
 from geo import minimap
 from mapsui import letter_imap
 from modules import module, ID2BK
+from imm import map_epistle, map_group
 GN = {"major":("保罗 · 四大书信","#f5b942"),"early":("保罗 · 帖撒罗尼迦书信","#4fb3ff"),"prison":("保罗 · 狱中书信","#a78bfa"),
       "pastoral":("保罗 · 教牧书信","#3fd39a"),"heb":("希伯来书","#ff6b8b"),"gen":("大公书信","#2dd4bf")}
 def flow(steps, end):
@@ -22,9 +23,10 @@ def epistle(e):
     hards="".join(f'<details class="hardq"><summary>⚠️ {md(q)}</summary><p>{md(a)}</p></details>' for q,a in e["hard"])
     confs="".join(cq(c) for c in e["conf"])
     apps="".join(f'<li>{md(a)}</li>' for a in e["app"])
-    ol="".join(f'<li><b>{esc(r)}</b> {md(t)}</li>' for r,t,_ in e["ol"])
+    ol="".join(f'<li id="{i}-ol-{k}"><b>{esc(r)}</b> {md(t)}</li>' for k,(r,t,_) in enumerate(e["ol"],1))
     return f'''<section class="ep" id="{i}" style="--gc:{col}" data-bk="{ID2BK[i]}">
 <h2 id="{i}-t" class="ep-h"><span class="ei">{e["ic"]}</span>{e["n"]} <small>{e["en"]} · {gname}</small></h2>
+{map_epistle(e)}
 <div class="ep-banner glass reveal"><div class="kwbox"><span class="kwl">钥字</span><span class="kw">{e["kw"]}</span></div><p class="core">💎 {md(e["core"])}</p>{verse_card(e["kv"])}</div>
 <div class="facts-wrap"><div class="facts">{fx}</div><figure class="mm glass">{minimap(e)}<figcaption>✍ 写作地 → 📬 收信地</figcaption>{letter_imap(e)}</figure></div>
 <h3 id="{i}-bg">🏺 背景与真实情境</h3><div class="two"><div class="card glass"><h4 id="{i}-bg-h">历史背景</h4><p>{md(e["bg"])}</p></div><div class="card glass culture"><h4 id="{i}-bg-c">🌍 文化区域特征</h4><p>{md(e["cul"])}</p></div></div>
