@@ -493,9 +493,10 @@ def map_doctrine():
         ('d8', '⛪', '教会与纪律', '教会、职分与纪律', '#3fd39a', 'thanks'),
         ('d9', '🏛️', '国家与家庭', '国家、社会与家庭', '#f5b942', 'thanks'),
         ('d10', '🌅', '末世与盼望', '末世与盼望', '#d4af37', 'thanks'),
+        ('d11', '🔥', '圣灵与恩赐', '圣灵与恩赐（重生·果子·恩赐）', '#ff7ab6', 'grace'),
     ]
     names = [
-        ('fit', '一屏图块', '十大教义主题，尽量一屏看完'),
+        ('fit', '一屏图块', '十一大教义主题，尽量一屏看完'),
         ('full', '完整标题', '完整主题名'),
         ('parts', '海德堡三段', '困苦 · 拯救 · 感恩'),
         ('story', '圣约脉络', '从启示到盼望'),
@@ -518,6 +519,7 @@ def map_doctrine():
                     for n, (i, ic, t, full, c, g) in enumerate(T, 1))
     heat = ''.join(kw('#' + i, n, t, c, full) for n, (i, ic, t, full, c, g) in enumerate(T, 1))
     heat += kw('#dw', '比', '欧陆与威斯敏斯特', '#c9a227', '三项联合信条与威斯敏斯特标准的侧重比较')
+    heat += kw('#glossary', '词', '全站术语表', '#2ee6c7', '希腊文关键词与改革宗核心术语表')
     views = [
         ('fit', f'<div class="icm-g icm-fit">{fit}</div>'),
         ('full', f'<div class="icm-g icm-full">{full}</div>'),
@@ -525,7 +527,7 @@ def map_doctrine():
         ('story', f'<div class="mmap-bands mmap-story">{story}</div>'),
         ('heat', f'<div class="mmap-kws">{heat}</div>'),
     ]
-    return wrap('doc', '图标记忆地图 · 十大教义主题', keys, names, views, NOTE)
+    return wrap('doc', '图标记忆地图 · 十一大教义主题', keys, names, views, NOTE)
 
 def map_creeds():
     AP = [
@@ -598,9 +600,17 @@ def map_creeds():
     ap_full = ''.join(tile('#c-apostles', '🕊️', n, f, '#5aa9e6', n, 'full', f) for n, t, f in AP)
     ni_full = ''.join(tile('#c-nicene', '🔥', n, f, '#c9a227', n, 'full', f) for n, t, f in NI)
     at_full = ''.join(tile('#c-athanasian', '🛡️', n, f, c, i, 'full', f) for i, (n, t, f, c) in enumerate(AT, 1))
-    fit = (f'<h5 class="icm-s">🕊️ 使徒信经</h5><div class="icm-g icm-fit">{ap_fit}</div>'
-           f'<h5 class="icm-s">🔥 尼西亚信经</h5><div class="icm-g icm-fit">{ni_fit}</div>'
-           f'<h5 class="icm-s">🛡️ 亚他那修信经</h5><div class="icm-g icm-fit">{at_fit}</div>')
+    fit = (
+        '<div class="cr-pick" role="group" aria-label="选择信经视图">'
+        '<button type="button" class="cr-btn on" data-cr="ap">🕊️ 使徒 (12)</button>'
+        '<button type="button" class="cr-btn" data-cr="ni">🔥 尼西亚 (13)</button>'
+        '<button type="button" class="cr-btn" data-cr="at">🛡️ 亚他那修 (9)</button>'
+        '<button type="button" class="cr-btn" data-cr="all">📋 全部 (34)</button>'
+        '</div>'
+        f'<div class="cr-blk" data-cr="ap"><h5 class="icm-s">🕊️ 使徒信经（12 条）</h5><div class="icm-g icm-fit">{ap_fit}</div></div>'
+        f'<div class="cr-blk" data-cr="ni" hidden><h5 class="icm-s">🔥 尼西亚信经（13 节）</h5><div class="icm-g icm-fit">{ni_fit}</div></div>'
+        f'<div class="cr-blk" data-cr="at" hidden><h5 class="icm-s">🛡️ 亚他那修信经（9 段）</h5><div class="icm-g icm-fit">{at_fit}</div></div>'
+    )
     full = (f'<h5 class="icm-s">🕊️ 使徒信经</h5><div class="icm-g icm-full">{ap_full}</div>'
             f'<h5 class="icm-s">🔥 尼西亚信经</h5><div class="icm-g icm-full">{ni_full}</div>'
             f'<h5 class="icm-s">🛡️ 亚他那修信经</h5><div class="icm-g icm-full">{at_full}</div>')

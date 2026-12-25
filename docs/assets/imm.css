@@ -64,3 +64,20 @@ html.is-scrolling .imm .icm-t,html.is-scrolling .imm .mmap-kw{animation:none!imp
 #immpop .ip-go{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--fg);cursor:pointer}
 @media (prefers-reduced-motion:reduce){#immpop{backdrop-filter:none;-webkit-backdrop-filter:none}}
 html.is-scrolling #immpop{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* v6.0.0: creeds compact selector + larger phone tap targets + light mode polish */
+.cr-pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.cr-btn{appearance:none;border:1px solid var(--line);background:var(--glass2);color:var(--fg);border-radius:999px;padding:5px 11px;min-height:34px;font:inherit;font-size:.78rem;line-height:1.25;cursor:pointer;transition:background .15s,border-color .15s}
+.cr-btn.on{background:color-mix(in srgb,var(--gold) 24%,transparent);border-color:color-mix(in srgb,var(--gold) 60%,transparent);font-weight:700}
+.cr-blk[hidden]{display:none!important}
+@media (max-width:600px){
+  .imm-tabs{gap:6px}
+  .imm-tab{padding:6px 11px;min-height:36px;font-size:.78rem;display:inline-flex;align-items:center}
+  .cr-btn{min-height:36px;padding:6px 10px;font-size:.76rem}
+}
+[data-theme=light] .imm{background:rgba(255,253,248,.95);border-color:rgba(20,30,60,.16)}
+[data-theme=light] .imm-tab,[data-theme=light] .cr-btn{background:#fff;border-color:rgba(20,30,60,.18);color:#1a1f33}
+[data-theme=light] .imm-tab.on,[data-theme=light] .imm-tab[aria-selected=true],[data-theme=light] .cr-btn.on{background:rgba(154,93,0,.14);border-color:rgba(154,93,0,.55);color:#5c3600}
+[data-theme=light] .icm-t{background:color-mix(in srgb,var(--c,#888) 10%,#fffdf8);border-color:color-mix(in srgb,var(--c,#888) 45%,transparent)}
+[data-theme=light] .icm-t b{color:#4a5266}
+[data-theme=light] #immpop{background:rgba(255,253,248,.96);border-color:rgba(20,30,60,.2)}

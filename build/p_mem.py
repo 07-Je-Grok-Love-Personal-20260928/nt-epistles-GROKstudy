@@ -6,7 +6,7 @@ from imm import map_memory
 PG={"major":"paul-major.html","early":"paul-prison.html","prison":"paul-prison.html","pastoral":"paul-pastoral.html","heb":"general.html","gen":"general.html"}
 def plain(s): return re.sub(r'\{\{(.+?)\}\}',r'\1',re.sub(r'(\*\*|!!|==|\[\[|\]\])','',s))
 def data(eps):
-    return [dict(id=e["id"],n=e["n"],ab=e["ab"],ic=e["ic"],kw=e["kw"],kv=e["kv"],kvt=vtext(e["kv"]),place=plain(e["place"]),date=plain(e["date"]),mn=plain(e["mn"]),g=e["g"],c=GN[e["g"]][1],ch=e["ch"],pg=PG[e["g"]]+"#"+e["id"]) for e in eps]
+    return [dict(id=e["id"],n=e["n"],ab=e["ab"],ic=e["ic"],kw=e["kw"],kv=e["kv"],kvt=vtext(e["kv"]),place=plain(e["place"]),date=plain(e["date"]),mn=plain(e["mn"]),core=plain(e["core"]),g=e["g"],c=GN[e["g"]][1],ch=e["ch"],pg=PG[e["g"]]+"#"+e["id"]) for e in eps]
 CHRONO=["jas","gal","1th","2th","1co","2co","rom","eph","col","phm","php","1ti","tit","1pe","2ti","2pe","heb","jud","1jn","2jn","3jn"]
 def build(eps):
     D=data(eps); by={d["id"]:d for d in D}

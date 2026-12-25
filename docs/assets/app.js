@@ -249,17 +249,23 @@ function hydrateMemory(){
   }
   if($('#qzo')){
     var kinds=[
-      function(d){return{q:'《'+d.n+'》的钥字是？',a:d.kw,o:D.map(function(x){return x.kw})}},
-      function(d){return{q:'“'+d.kvt.slice(0,40)+(d.kvt.length>40?'……':'')+'” 出自哪卷书？',a:d.n,o:D.map(function(x){return x.n})}},
-      function(d){return{q:'《'+d.n+'》大约写于哪里？',a:d.place,o:D.map(function(x){return x.place}),p:1}},
-      function(d){return{q:'记忆钩“'+d.mn.slice(0,34)+(d.mn.length>34?'……':'')+'”对应哪卷书？',a:d.n,o:D.map(function(x){return x.n})}}
+      function(d){return{d:d,q:'《'+d.n+'》的钥字是？',a:d.kw,o:D.map(function(x){return x.kw}),exp:'《'+d.n+'》（'+d.ch+'章，'+d.date+' · '+d.place+'）钥字为「'+d.kw+'」：'+(d.core||d.mn)}},
+      function(d){return{d:d,q:'“'+d.kvt.slice(0,40)+(d.kvt.length>40?'……':'')+'” 出自哪卷书？',a:d.n,o:D.map(function(x){return x.n}),exp:'此为《'+d.n+'》钥节（'+d.kv+'），核心：'+(d.core||d.mn)}},
+      function(d){return{d:d,q:'《'+d.n+'》大约写于哪里？',a:d.place,o:D.map(function(x){return x.place}),p:1,exp:'《'+d.n+'》约写于 '+d.date+' · '+d.place+'，钥字「'+d.kw+'」：'+(d.core||d.mn)}},
+      function(d){return{d:d,q:'记忆钩“'+d.mn.slice(0,34)+(d.mn.length>34?'……':'')+'”对应哪卷书？',a:d.n,o:D.map(function(x){return x.n}),exp:'《'+d.n+'》钥字「'+d.kw+'」，核心：'+(d.core||d.mn)}}
     ];
     var qi=0,sc=0,cur=null,done=false,ord=[];
     function newQ(){
       if(!ord.length)ord=shuffle(D);var d=ord.pop();var k=kinds[Math.floor(Math.random()*kinds.length)](d);
       var opts=shuffle(k.o.filter(function(x,i,a){return x!==k.a&&a.indexOf(x)===i&&!(k.p&&x.slice(0,2)===k.a.slice(0,2))})).slice(0,3);opts.push(k.a);cur=k;done=false;
-      $('#qzn').textContent='第 '+(++qi)+' 题';$('#qzq').textContent=k.q;$('#qzf').textContent='';var o=$('#qzo');o.innerHTML='';
-      shuffle(opts).forEach(function(t){var b=document.createElement('button');b.textContent=t;b.addEventListener('click',function(){if(done)return;done=true;var ok=t===k.a;if(ok)sc++;b.classList.add(ok?'ok':'no');$$('button',o).forEach(function(x){if(x.textContent===k.a)x.classList.add('ok')});$('#qzs').textContent='得分 '+sc+' / '+qi;$('#qzf').textContent=ok?'✅ 正确！':'❌ 正确答案：'+k.a});o.appendChild(b)});
+      $('#qzn').textContent='第 '+(++qi)+' 题';$('#qzq').textContent=k.q;var f=$('#qzf');f.innerHTML='';var o=$('#qzo');o.innerHTML='';
+      shuffle(opts).forEach(function(t){var b=document.createElement('button');b.textContent=t;b.addEventListener('click',function(){if(done)return;done=true;var ok=t===k.a;if(ok)sc++;b.classList.add(ok?'ok':'no');$$('button',o).forEach(function(x){if(x.textContent===k.a)x.classList.add('ok')});$('#qzs').textContent='得分 '+sc+' / '+qi;
+        f.innerHTML='';
+        var st=document.createElement('span');st.textContent=(ok?'✅ 正确！':'❌ 正确答案：'+k.a)+'　';
+        var ex=document.createElement('span');ex.className='qz-exp';ex.textContent='解析：'+k.exp+' ';
+        var lk=document.createElement('a');lk.href=k.d.pg;lk.className='qz-lk';lk.textContent='前往《'+k.d.n+'》→';
+        f.appendChild(st);f.appendChild(ex);f.appendChild(lk);
+      });o.appendChild(b)});
     }
     if($('#qznext')) $('#qznext').addEventListener('click',newQ);
     if($('#qzre')) $('#qzre').addEventListener('click',function(){qi=0;sc=0;ord=[];$('#qzs').textContent='得分 0';newQ()});
@@ -269,7 +275,8 @@ function hydrateMemory(){
   $$('#plan input').forEach(function(c){c.checked=!!saved[c.dataset.d];c.addEventListener('change',function(){saved[c.dataset.d]=c.checked;store('nt-plan',JSON.stringify(saved))})});
 }
 (function(){
-  var root=$('#epdata')||$('#fcards')||$('#quiz')||$('#plan');
+  if($('#epdata')){hydrateMemory();return}
+  var root=$('#fcards')||$('#quiz')||$('#plan');
   if(!root)return;
   if(!('IntersectionObserver' in window)){hydrateMemory();return}
   var ioMem=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){hydrateMemory();ioMem.disconnect()}})},{rootMargin:'200px'});
@@ -278,4 +285,34 @@ function hydrateMemory(){
 
 /* draw svg in twoage */
 $$('.twoage').forEach(function(f){var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){$$('.draw',f).forEach(function(d){d.classList.add('in')});o.disconnect()}})});o.observe(f)});
+
+/* v6.0.0: chapter cards expand/collapse, glossary filter, theme matrix highlight */
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.ch-ex, .ch-col');
+  if(b){
+    var g=document.getElementById(b.getAttribute('data-tgt'));
+    if(g){var open=b.classList.contains('ch-ex');$$('details.ch-card',g).forEach(function(d){d.open=open})}
+    return;
+  }
+  var gf=e.target.closest&&e.target.closest('.gl-f');
+  if(gf){
+    var cat=gf.getAttribute('data-cat');
+    $$('.gl-f').forEach(function(x){x.classList.toggle('on',x===gf)});
+    $$('#gl-grid .gl-item').forEach(function(it){
+      it.hidden=(cat!=='all'&&it.getAttribute('data-cat')!==cat);
+    });
+    return;
+  }
+  var mf=e.target.closest&&e.target.closest('.mx-f');
+  if(mf){
+    var col=parseInt(mf.getAttribute('data-col'),10);
+    $$('.mx-f').forEach(function(x){x.classList.toggle('on',x===mf)});
+    var wrap=$('#mx-wrap'); if(!wrap) return;
+    $$('td.mx-c',wrap).forEach(function(td){
+      var c=parseInt(td.getAttribute('data-col'),10);
+      td.classList.toggle('dim', col>=0 && c!==col);
+      td.classList.toggle('hi', col>=0 && c===col);
+    });
+  }
+});
 })();

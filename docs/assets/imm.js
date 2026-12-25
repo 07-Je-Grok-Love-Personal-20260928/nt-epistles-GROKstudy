@@ -96,4 +96,16 @@
   });
   addEventListener('resize',function(){ if(cur&&pop&&!pop.hidden) place(cur); },{passive:true});
   addEventListener('scroll',function(){ if(cur&&pop&&!pop.hidden&&!pop.classList.contains('sheet')) place(cur); },{passive:true});
+
+  document.addEventListener('click',function(e){
+    var cb=e.target.closest&&e.target.closest('.cr-btn');
+    if(!cb) return;
+    var pane=cb.closest('.imm-pane'); if(!pane) return;
+    var v=cb.getAttribute('data-cr');
+    pane.querySelectorAll('.cr-btn').forEach(function(x){x.classList.toggle('on',x===cb)});
+    pane.querySelectorAll('.cr-blk').forEach(function(b){
+      var show=(v==='all'||b.getAttribute('data-cr')===v);
+      if(show) b.removeAttribute('hidden'); else b.setAttribute('hidden','');
+    });
+  });
 })();

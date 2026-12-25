@@ -50,7 +50,7 @@ def imap(mid, title, cfg, schematic, lead="", prefer="carto"):
             f'<figure class="sche">{schematic}<figcaption>概念讲解图</figcaption></figure>'
             f'<div class="imap" id="imap-{mid}" data-cfg="{data}">'
             f'<div class="imap-bar"><label>底图</label><select class="imap-src" aria-label="选择底图来源"></select>'
-            f'<button type="button" class="btn sm imap-play">▶ 播放路线</button>'
+            f'<button type="button" class="btn sm imap-play">▶ 播放路线</button><button type="button" class="btn sm imap-fs" aria-label="全屏地图">⛶ 全屏地图</button>'
             f'<span class="imap-st" aria-live="polite"></span></div>'
             f'<div class="imap-canvas" role="application" aria-label="{esc(title)}"></div>'
             f'<p class="imap-foot">可切换底图；网络不佳将自动回退。</p>'
@@ -254,5 +254,5 @@ def letter_imap(e):
     data=esc(json.dumps(cfg,ensure_ascii=False,separators=(",",":")))
     return (f'<details class="imap-d"><summary>🗺️ 打开互动地图（可切换底图 · 离线可回退）</summary>'
             f'<div class="imap compact" id="imap-{e["id"]}" data-cfg="{data}">'
-            f'<div class="imap-bar"><label>底图</label><select class="imap-src" aria-label="选择底图来源"></select><span class="imap-st" aria-live="polite"></span></div>'
+            f'<div class="imap-bar"><label>底图</label><select class="imap-src" aria-label="选择底图来源"></select><button type="button" class="btn sm imap-fs" aria-label="全屏地图">⛶ 全屏地图</button><span class="imap-st" aria-live="polite"></span></div>'
             f'<div class="imap-canvas" style="height:320px" role="application" aria-label="{esc(e["n"])}互动地图"></div></div></details>')

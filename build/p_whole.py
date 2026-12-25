@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from common import src,  md, esc, cq, wq, verse_card
 from imm import map_bible
+from visuals import theme_matrix_html
 def eras():
     E=[("🌳","创造","创1–2","神与人立约的起点；人按神形像被造","罗1:20；罗5:12-14；林前15:45"),
        ("🍎","堕落","创3","第一亚当失败；女人后裔的应许（创3:15）","罗5:12-21；罗16:20；提前2:13-14"),
@@ -36,7 +37,7 @@ def covflow():
     for i,(r,t,d,ep) in enumerate(C):
         s+=f'<div class="cstep reveal" style="--i:{i}"><small>{r}</small><b>{t}</b><p>{d}</p><span class="cep">📨 {ep}</span></div>'+('<i class="carr">➜</i>' if i<len(C)-1 else '')
     return s+'</div><p class="note">同一个恩典之约（应许的实质都是基督），在不同时代以不同方式施行；新约是成全，不是替换另一个得救之道。</p>'
-def build():
+def build(eps=None):
     b=[]
     b.append('<h2 id="w1">一、先跳出框架：书信在整本圣经中的位置</h2>'+map_bible())
     b.append('<h3 id="w1a">📚 正典中的 21 卷书信</h3>')
@@ -88,4 +89,5 @@ def build():
     b.append('<h3 id="w5b">👁️ 八个视角读书信</h3>')
     V=[("🏛️","历史","作者、读者、城市、事件"),("✍️","文学","书信结构、修辞、论证"),("📜","救赎历史","在整本圣经故事中的位置"),("🤝","圣约","应许、记号、群体、要求"),("📘","教义","与信条对照、系统神学"),("⛪","教会","敬拜、职分、纪律、合一"),("🌱","伦理","家庭、工作、社会、苦难"),("🌅","末世","已然未然、盼望")]
     b.append('<div class="views">'+"".join(f'<div class="view reveal"><span>{a}</span><b>{c}</b><p>{d}</p></div>' for a,c,d in V)+'</div>')
+    if eps: b.append(theme_matrix_html(eps))
     return "".join(b)

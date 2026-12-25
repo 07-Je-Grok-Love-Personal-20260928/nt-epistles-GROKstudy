@@ -134,6 +134,17 @@ function initOne(root){
   sel.addEventListener("change",function(){applyTile(root,map,cfg,sel.value,"user")});
   applyTile(root,map,cfg,start);
   var pb=root.querySelector(".imap-play"); if(pb) pb.addEventListener("click",function(){playRoutes(map)});
+  var fb=root.querySelector(".imap-fs");
+  if(fb){
+    function setFs(on){
+      root.classList.toggle("imap-full", on);
+      document.documentElement.classList.toggle("map-fs-open", on);
+      fb.textContent = on ? "✕ 退出全屏" : "⛶ 全屏地图";
+      setTimeout(function(){map.invalidateSize()}, 120);
+    }
+    fb.addEventListener("click",function(){setFs(!root.classList.contains("imap-full"))});
+    document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&root.classList.contains("imap-full"))setFs(false)});
+  }
   // invalidate size after open / theme
   setTimeout(function(){map.invalidateSize()}, 200);
   root._resize=function(){map.invalidateSize()};
