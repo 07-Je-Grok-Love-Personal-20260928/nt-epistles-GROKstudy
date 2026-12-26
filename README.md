@@ -1,24 +1,42 @@
-# 新约书信深读-20261225-v6.0.0-GROKstudy
+# 新约书信深读-20261226-v7.0.0-GROKstudy
 
 > **主题**：圣经《新约书信》全部 21 卷（罗马书—犹大书）深度解读 · 欧陆改革宗正统 · 圣经神学与圣约神学  
-> **时间**：2026-12-25（上海时间，UTC+8）　**版本**：v6.0.0　**标识**：GROKstudy  
+> **时间**：2026-12-26（上海时间，UTC+8）　**版本**：v7.0.0　**标识**：GROKstudy  
 > 固定还原点：v1.0.0（2026-10-23）、v2.0.0（2026-11-14）、v3.0.0（2026-11-14）、v4.0.0（2026-11-29）标签仍保留，可随时回退。
 
-## 🔗 本版（v6.0.0）链接
+## 🔗 本版（v7.0.0）链接
 
 | 平台 | 链接 |
 |---|---|
 | GitHub Pages | https://07-je-grok-love-personal-20260928.github.io/nt-epistles-GROKstudy/ |
-| Surge | https://nt-epistles-20261225-v6-grokstudy.surge.sh |
-| Netlify | https://nt-epistles-20261225-v6-grokstudy.netlify.app |
+| Surge | https://nt-epistles-20261226-v7-grokstudy.surge.sh |
+| Netlify | https://nt-epistles-20261226-v7-grokstudy.netlify.app |
 | 源代码仓库 | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy |
-| v6.0.0 发布 | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v6.0.0 |
+| v7.0.0 发布 | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v7.0.0 |
+| v6.0.0 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v6.0.0 |
 | v5.0.1 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v5.0.1 |
 | v5.0.0 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v5.0.0 |
 | v4.0.0 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v4.0.0 |
 | v3.0.0 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v3.0.0 |
 | v2.0.0 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v2.0.0 |
 | v1.0.0 发布（还原点） | https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v1.0.0 |
+
+## ✨ v7.0.0 更新说明（相对 v6.0.0）
+
+1. **结构导航重构（借鉴 `whole-bible-study-continental-GROKstudy`）**：
+   - 顶部主导航重构为五组编号下拉菜单（① 新约书信 · ② 逐卷深读 · ③ 历史与地图 · ④ 教义与专题 · ⑤ 记忆与说明），每页配金色序号徽章（`1.1`–`5.2`），与左侧目录 100% 同步。
+   - 左侧可折叠、可横向拖宽目录新增「展开到：`1级` / `2级` / `3级` / `全部`」快捷层级控制，标题序号采用三色分级（`h2` 金色 `一、`、`h3` 玫红 `1.1`、`h4` 天蓝 `1.1.1`）。
+2. **首页重构与末页收纳**：
+   - 首页标题精简为「新约书信」，直入 21 卷书信一览、五模式图标记忆地图、专题全景入口与总思维导图。
+   - 原首页「学习路线」与「全站笔记标记图例」移至末页 `5.2 指南、来源与校验`（`sources.html`）。
+3. **正文杂讯清理与排版美化**：
+   - 全面清理打断正文阅读的冗余括号、元注释、重复页顶图例条与操作提示，保留干净连贯的编辑级阅读节奏。
+   - 暗亮双模式全面优化对比度；卡片移除重度 `backdrop-filter` 模糊叠加并配合 `content-visibility: auto`，实现 60fps 原生丝滑滚动。
+4. **新增「专题深研」页（`topics.html`）与第 34 张记忆地图**：
+   - 专题一：使徒书信中的假教师与异端辨识图谱（四大异端对照矩阵 + 比利时第 7、29 条 CCI 逐字）。
+   - 专题二：新约书信的教会治理、职分与教会纪律（圣职分工表 + 四步挽回流程图 + 比利时第 30–31 条、海德堡第 83、85 问 CCI 逐字）。
+   - 专题三：新约书信的祷告与颂赞集锦（保罗狱中四大代祷范式 + 四大经典颂赞 + 海德堡第 1、116 问 CCI 逐字）。
+   - 配套第 34 张五模式图标记忆地图，全站经文引用（1,798 处 / 1,121 唯一出处）100% 支持点按弹出 RCUV 2010 修订版、再点关闭。
 
 ## ✨ v6.0.0 更新说明（相对 v5.0.1）
 
@@ -112,6 +130,7 @@ python3 tools/qa.py         # Playwright
 
 | 版本 | 日期 | 说明 | 访问 |
 |---|---|---|---|
+| v7.0.0 | 2026-12-26（上海时间） | 五组编号下拉导航与三级目录层级控制、首页直入「新约书信」、全站杂讯清理与排版美化、新增「专题深研」页与第 34 张记忆地图、60fps 原生滚动 | [Surge v7](https://nt-epistles-20261226-v7-grokstudy.surge.sh) · [Netlify v7](https://nt-epistles-20261226-v7-grokstudy.netlify.app) · [标签](https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v7.0.0) |
 | v6.0.0 | 2026-12-25（上海时间，UTC+8） | 21 卷讨论题与答案分析、希腊文关键词与术语表、罗/林前/来逐章深读、圣灵与恩赐专节、论证流程图、21 卷主题热力矩阵、宽表卡片化、亮色优化、思维导图锚点修复 | [Pages](https://07-je-grok-love-personal-20260928.github.io/nt-epistles-GROKstudy/) · [Surge](https://nt-epistles-20261225-v6-grokstudy.surge.sh) · [Netlify](https://nt-epistles-20261225-v6-grokstudy.netlify.app) · [标签](https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v6.0.0) |
 | v5.0.1 | 2026-11-29（上海时间，UTC+8） | 手机全宽记忆地图与卡片；说明下沉页脚；入场 ≤250ms；图块字号略增 | [Pages](https://07-je-grok-love-personal-20260928.github.io/nt-epistles-GROKstudy/) · [Surge](https://nt-epistles-20261129-v5-grokstudy.surge.sh) · [Netlify](https://nt-epistles-20261129-v5-grokstudy.netlify.app) · [标签](https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v5.0.1) |
 | v5.0.0 | 2026-11-29（上海时间） | 各模块五种看法的图标记忆地图；点按跳转；入场与切换动画 | [Pages](https://07-je-grok-love-personal-20260928.github.io/nt-epistles-GROKstudy/) · [Surge](https://nt-epistles-20261129-v5-grokstudy.surge.sh) · [Netlify](https://nt-epistles-20261129-v5-grokstudy.netlify.app) · [标签](https://github.com/07-Je-Grok-Love-Personal-20260928/nt-epistles-GROKstudy/releases/tag/v5.0.0) |

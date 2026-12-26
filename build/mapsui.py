@@ -53,7 +53,7 @@ def imap(mid, title, cfg, schematic, lead="", prefer="carto"):
             f'<button type="button" class="btn sm imap-play">▶ 播放路线</button><button type="button" class="btn sm imap-fs" aria-label="全屏地图">⛶ 全屏地图</button>'
             f'<span class="imap-st" aria-live="polite"></span></div>'
             f'<div class="imap-canvas" role="application" aria-label="{esc(title)}"></div>'
-            f'<p class="imap-foot">可切换底图；网络不佳将自动回退。</p>'
+            ""
             f'</div></div></section>')
 
 # ---------- schematics ----------

@@ -2,7 +2,7 @@
 import json, re, html as H
 from bible import verses
 CCI = "/workspace/cci"
-VER = "v6.0.0"; DATE = "2026-12-25"; ASSET_V = "20261225a"
+VER = "v7.0.0"; DATE = "2026-12-26"; ASSET_V = "20261226a"
 def strip(t): return re.sub(r'\^\d+', '', t)
 _c = json.load(open(f"{CCI}/creeds.json")); _h = json.load(open(f"{CCI}/heidelberg.json"))
 _b = json.load(open(f"{CCI}/belgic.json")); _d = json.load(open(f"{CCI}/dort.json"))
@@ -116,100 +116,148 @@ def md(s):
 
 def verse_card(ref, cls=""):
     t = vtext(ref); assert t, ref
-    return f'<figure class="kv {cls}"><blockquote>{esc(t)}</blockquote><figcaption>— {vr_span(ref)}（正文摘句：和合本；点按出处看修订版）</figcaption></figure>'
+    return f'<figure class="kv {cls}"><blockquote>{esc(t)}</blockquote><figcaption>— {vr_span(ref)}</figcaption></figure>'
 TIPN={"key":("重点","✦"),"hard":("难点","⚠"),"cov":("圣约","🤝"),"term":("术语","◈"),"app":("应用","🌱"),"mnemo":("记忆","🧠")}
 def tip(kind, title, body):
     n,ic=TIPN[kind]
     return f'<aside class="tip t-{kind}"><span class="tip-k">{ic} {n}</span><b>{title}</b><p>{md(body)}</p></aside>' 
 
-NAV = [("index.html","🏠","首页"),("bible.html","📜","圣经·圣约"),("history.html","🗺️","时间线"),("maps.html","🧭","地图馆"),
-       ("paul-major.html","⚖️","四大书信"),("paul-prison.html","⛓️","狱中书信"),("paul-pastoral.html","🏠","教牧书信"),
-       ("general.html","⛪","大公书信"),("doctrine.html","📘","教义"),("creeds.html","✝️","三大信经"),
-       ("memory.html","🧠","记忆"),("sources.html","🔖","来源")]
+NAV_GROUPS = [
+    ("①", "📖", "新约书信", [
+        ("1.1", "index.html", "📖", "新约书信", "21 卷一览 · 记忆地图 · 总思维导图"),
+    ]),
+    ("②", "📜", "逐卷深读", [
+        ("2.1", "paul-major.html",    "⚖️", "四大书信", "罗马书 · 林前 · 林后 · 加拉太书"),
+        ("2.2", "paul-prison.html",   "⛓️", "帖撒罗尼迦与狱中", "帖前后 · 弗 · 腓 · 西 · 门"),
+        ("2.3", "paul-pastoral.html", "🏠", "教牧书信", "提摩太前后书 · 提多书"),
+        ("2.4", "general.html",       "⛪", "希伯来与大公书信", "希伯来 · 雅 · 彼前后 · 约一二三 · 犹"),
+    ]),
+    ("③", "🗺️", "历史与地图", [
+        ("3.1", "bible.html",   "📜", "圣经与圣约", "救赎历史 · 恩典之约 · 21 卷主题矩阵"),
+        ("3.2", "history.html", "⏳", "时间与故事", "主后 30–95 年 · 行程与文化区域"),
+        ("3.3", "maps.html",    "🧭", "地图馆", "概念图 · 12 源互动地图 · 写作到收信"),
+    ]),
+    ("④", "📘", "教义与专题", [
+        ("4.1", "doctrine.html", "📘", "教义与术语表", "十一大教义 · 圣灵与恩赐 · 希腊文术语"),
+        ("4.2", "topics.html",   "🛡️", "专题深研", "异端辨识 · 教会治理与纪律 · 祷告颂赞"),
+        ("4.3", "creeds.html",   "✝️", "三大普世信经", "使徒 · 尼西亚 · 亚他那修背诵与对比"),
+    ]),
+    ("⑤", "🧠", "记忆与说明", [
+        ("5.1", "memory.html",  "🧠", "记忆与自测", "口诀 · 记忆卡 · 填空 · 小考解析 · 21 天计划"),
+        ("5.2", "sources.html", "🔖", "指南、来源与校验", "学习路线 · 标记图例 · CCI 校验 · 版本记录"),
+    ]),
+]
+NAV = [(h, ic, name) for _, _, _, items in NAV_GROUPS for _, h, ic, name, _ in items]
 
-CN="一二三四五六七八九十"
+_CN = "零一二三四五六七八九十"
 def cn(n):
-    if n<=0: return str(n)
-    if n<=10: return CN[n-1]
-    if n<20: return "十"+CN[n-11]
-    if n%10==0: return CN[n//10-1]+"十"
-    return CN[n//10-1]+"十"+CN[n%10-1]
+    if n <= 10: return _CN[n]
+    if n < 20: return "十" + _CN[n-10]
+    a, b = divmod(n, 10)
+    return _CN[a] + "十" + (_CN[b] if b else "")
 
-def _plain(t):
-    t=re.sub(r'<[^>]+>','',t)
-    t=re.sub(r'^[一二三四五六七八九十百]+、\s*','',t)
-    t=re.sub(r'^\d+\.\d+(?:\.\d+)?\s*','',t)
+def _plain(s):
+    t = re.sub(r'<[^>]+>', '', s)
+    t = re.sub(r'^[一二三四五六七八九十百]+、\s*', '', t)
+    t = re.sub(r'^\d+\.\d+(?:\.\d+)?\s*', '', t)
     return t.strip()
 
 def number_and_toc(body, fn=""):
-    rx=re.compile(r'<h([2-4]) id="([^"]+)"([^>]*)>(.*?)</h\1>', re.S)
-    n2=n3=n4=0; items=[]; parts=[]; last=0
+    rx = re.compile(r'<h([2-4]) id="([^"]+)"([^>]*)>(.*?)</h\1>', re.S)
+    n2 = n3 = n4 = 0; items = []; parts = []; last = 0
     for m in rx.finditer(body):
-        lv,hid,attrs,inner=int(m.group(1)),m.group(2),m.group(3),m.group(4)
-        if lv==2: n2+=1; n3=0; n4=0; num=cn(n2)+"、"
-        elif lv==3: n3+=1; n4=0; num=f"{n2}.{n3} "
-        else: n4+=1; num=f"{n2}.{n3}.{n4} "
-        plain=_plain(inner)
-        stripped=re.sub(r'^[一二三四五六七八九十百]+、\s*','',re.sub(r'^\d+\.\d+(?:\.\d+)?\s*','',inner,count=1),count=1)
-        labeled=f'<span class="hnum">{num}</span>{stripped}'
-        parts.append(body[last:m.start()]); parts.append(f'<h{lv} id="{hid}"{attrs}>{labeled}</h{lv}>'); last=m.end()
-        items.append((lv,hid,num+plain))
-    parts.append(body[last:]); body="".join(parts)
+        lv, hid, attrs, inner = int(m.group(1)), m.group(2), m.group(3), m.group(4)
+        if lv == 2: n2 += 1; n3 = 0; n4 = 0; num = cn(n2) + "、"
+        elif lv == 3: n3 += 1; n4 = 0; num = f"{n2}.{n3}"
+        else: n4 += 1; num = f"{n2}.{n3}.{n4}"
+        plain = _plain(inner)
+        stripped = re.sub(r'^[一二三四五六七八九十百]+、\s*', '', re.sub(r'^\d+\.\d+(?:\.\d+)?\s*', '', inner, count=1), count=1)
+        labeled = f'<span class="sn">{num}</span>{stripped}'
+        parts.append(body[last:m.start()]); parts.append(f'<h{lv} id="{hid}"{attrs}>{labeled}</h{lv}>'); last = m.end()
+        items.append((lv, hid, num, plain))
+    parts.append(body[last:]); body = "".join(parts)
     return body, toc_html(items, fn)
 
 def toc_html(items, fn):
-    g=['<div class="toc-sec" id="toc-global"><div class="toc-sh">全站</div><ol class="toc-g">']
-    for i,(h,ic,t) in enumerate(NAV,1):
-        g.append(f'<li><a href="{h}" class="{"on" if h==fn else ""}"><span class="hnum">{cn(i)}、</span>{ic} {t}</a></li>')
-    g.append('</ol></div>')
+    g = ['<div class="toc-sec" id="toc-global"><div class="toc-sh">全站导航</div><div class="toc-groups">']
+    for gn, gic, gname, sub in NAV_GROUPS:
+        g.append(f'<div class="tg-blk"><div class="tg-h"><span class="gn">{gn}</span>{gic} {gname}</div><ol class="toc-g">')
+        for pn, h, ic, name, _ in sub:
+            g.append(f'<li><a href="{h}" class="{"on" if h==fn else ""}"><span class="pn">{pn}</span>{ic} {name}</a></li>')
+        g.append('</ol></div>')
+    g.append('</div></div>')
     if not items:
-        return "".join(g)+'<div class="toc-sec"><div class="toc-sh">本页</div><p class="toc-empty">本页无分节标题。</p></div>'
+        return "".join(g) + '<div class="toc-sec"><div class="toc-sh">本页目录</div><p class="toc-empty">本页无分节标题。</p></div>'
     def close_to(lv, st):
-        out=[]
-        while st and st[-1]>=lv:
+        out = []
+        while st and st[-1] >= lv:
             out.append('</ol></li>'); st.pop()
         return "".join(out)
-    html=['<div class="toc-sec" id="toc-page"><div class="toc-sh">本页</div><ol class="toc-l">']
-    st=[]
-    for lv,hid,txt in items:
+    html = ['<div class="toc-sec" id="toc-page"><div class="toc-sh">本页目录</div><ol class="toc-l">']
+    st = []
+    for lv, hid, num, plain in items:
         html.append(close_to(lv, st))
-        html.append(f'<li class="toc-n lv{lv}" data-lv="{lv}"><div class="toc-row"><button type="button" class="toc-tw" aria-expanded="true" hidden aria-label="折叠"></button><a href="#{hid}" class="t{lv}">{esc(txt)}</a></div><ol>')
+        html.append(f'<li class="toc-n lv{lv}" data-lv="{lv}"><div class="toc-row"><button type="button" class="toc-tw" aria-expanded="true" hidden aria-label="折叠"></button><a href="#{hid}" class="t{lv}"><span class="tn">{esc(num)}</span><span class="tt">{esc(plain)}</span></a></div><ol>')
         st.append(lv)
     html.append(close_to(1, st))
     html.append('</ol></div>')
-    return "".join(g)+"".join(html)
+    return "".join(g) + "".join(html)
+
+def _topbar_nav(fn):
+    out = []
+    for gn, gic, gname, sub in NAV_GROUPS:
+        is_on = any(h == fn for _, h, _, _, _ in sub)
+        links = "".join(
+            f'<a href="{h}" class="{"on" if h==fn else ""}"><span class="pn">{pn}</span><span class="nd-t"><b>{ic} {name}</b><small>{desc}</small></span></a>'
+            for pn, h, ic, name, desc in sub
+        )
+        out.append(
+            f'<div class="ng{" on" if is_on else ""}">'
+            f'<button type="button" class="ngb" aria-haspopup="true" aria-expanded="false">'
+            f'<span class="gn">{gn}</span><span class="gi">{gic}</span>{gname}<i>▾</i></button>'
+            f'<div class="ndd" role="menu"><b class="ndh">{gn} {gname}</b>{links}</div></div>'
+        )
+    return "".join(out)
+
+def _mobile_nav(fn):
+    out = []
+    for gn, gic, gname, sub in NAV_GROUPS:
+        out.append(f'<div class="nd-gh">{gn} {gic} {gname}</div>')
+        for pn, h, ic, name, _ in sub:
+            out.append(f'<a href="{h}" class="{"on" if h==fn else ""}"><span class="pn">{pn}</span>{ic} {name}</a>')
+    return "".join(out)
 
 def page(fn, title, sub, body, hero_cls="", extra_head=""):
     vref.REFS.add(("ROM",1,17,1,17))
     body, toc = number_and_toc(body, fn)
-    nav = "".join(f'<a href="{h}" class="{"on" if h==fn else ""}"><span>{i}</span>{t}</a>' for h, i, t in NAV)
+    nav_top = _topbar_nav(fn)
+    nav_mob = _mobile_nav(fn)
     idx = [h for h, _, _ in NAV].index(fn)
     prv = NAV[idx-1] if idx > 0 else None; nxt = NAV[idx+1] if idx < len(NAV)-1 else None
-    pn = '<nav class="pn">' + (f'<a href="{prv[0]}">← {prv[1]} {prv[2]}</a>' if prv else '<span></span>') + (f'<a href="{nxt[0]}">{nxt[1]} {nxt[2]} →</a>' if nxt else '<span></span>') + '</nav>'
+    pn_nav = '<nav class="pn-nav">' + (f'<a href="{prv[0]}">← {prv[1]} {prv[2]}</a>' if prv else '<span></span>') + (f'<a href="{nxt[0]}">{nxt[1]} {nxt[2]} →</a>' if nxt else '<span></span>') + '</nav>'
     pref = (f'<link rel="prefetch" href="{prv[0]}">' if prv else '') + (f'<link rel="prefetch" href="{nxt[0]}">' if nxt else '')
     return f"""<!doctype html><html lang="zh-CN" data-theme="night"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(title)} · 新约书信深读 GROKstudy</title><meta name="description" content="{esc(sub)}">
+<title>{esc(title)} · 新约书信 GROKstudy</title><meta name="description" content="{esc(sub)}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2310162c%27/%3E%3Ctext x=%2750%25%27 y=%2754%25%27 dominant-baseline=%27middle%27 text-anchor=%27middle%27 font-size=%2736%27%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
 <script>try{{var t=localStorage.getItem('nt-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('nt-toc')==='0')document.documentElement.classList.add('toc-off');var w=parseInt(localStorage.getItem('nt-tocw')||'0',10);if(w>=200&&w<=800)document.documentElement.style.setProperty('--tocw',w+'px')}}catch(e){{}}</script>
 <link rel="stylesheet" href="assets/style.css?v={ASSET_V}"><link rel="stylesheet" href="assets/imm.css?v={ASSET_V}">{pref}{extra_head}</head><body>
 <a class="skip" href="#main">跳到正文</a>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div><div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div><div id="prog"></div>
 <header class="top"><button id="tocbtn" class="ib" aria-label="目录" title="显示/隐藏目录 (T)">☰</button><a class="brand" href="index.html">📖 新约书信<b>深读</b></a>
-<nav class="mainnav">{nav}</nav><button id="navbtn" class="ib" aria-label="页面菜单">▦</button><button id="themebtn" class="ib" aria-label="切换主题" title="切换明暗">🌗</button></header>
-<div class="navdrop" id="navdrop">{nav}</div>
+<nav class="mainnav" aria-label="主导航">{nav_top}</nav><button id="navbtn" class="ib" aria-label="页面菜单">▦</button><button id="themebtn" class="ib" aria-label="切换主题" title="切换明暗">🌗</button></header>
+<div class="navdrop" id="navdrop">{nav_mob}</div>
 <div id="tocwrap">
 <aside id="toc" aria-label="目录">
-<div class="toc-h"><b>📑 目录</b>
-<div class="toc-btns"><button type="button" class="btn sm" id="toc-ex" title="全部展开">全部展开</button><button type="button" class="btn sm" id="toc-col" title="全部折叠">全部折叠</button></div>
-<input id="tocq" type="search" placeholder="筛选目录…" aria-label="筛选目录"><button class="ib sm" id="tocx" aria-label="收起目录">✕</button></div>
+<div class="toc-h"><b>📑 目录</b><button class="ib sm" id="tocx" aria-label="收起目录">✕</button></div>
+<div class="toclv" role="group" aria-label="目录展开层级"><span>展开到</span><button type="button" data-lv="1" aria-pressed="false">1级</button><button type="button" data-lv="2" aria-pressed="false">2级</button><button type="button" data-lv="3" aria-pressed="false">3级</button><button type="button" data-lv="9" id="toc-ex" aria-pressed="true">全部</button></div>
+<input id="tocq" type="search" placeholder="🔍 筛选目录…" aria-label="筛选目录">
 {toc}
 </aside>
 <div id="tocresizer" role="separator" aria-orientation="vertical" aria-label="拖动调整目录宽度" tabindex="0"></div>
 </div>
 <div id="scrim"></div>
-<main id="main"><section class="hero {hero_cls}"><div class="hero-in"><p class="eyebrow">新约书信 · 欧陆改革宗深读 · {VER}</p><h1>{title}</h1><p class="sub">{sub}</p></div></section>
-<div class="legend" id="legend"><span class="key">重点</span><span class="hard">难点</span><span class="cov">圣约</span><span class="term">术语</span><span class="app">应用</span><span class="mnemo">记忆</span><span class="vr" data-r="ROM.1.17" tabindex="0" role="button">罗1:17</span><small class="lg-vs">点按蓝色出处，弹出和合本修订版</small><span class="lg-cci">📘📗📕 CCI 逐字引文</span></div>
+<main id="main"><section class="hero {hero_cls}"><div class="hero-in"><p class="eyebrow">欧陆改革宗深读 · {VER}</p><h1>{title}</h1><p class="sub">{sub}</p></div></section>
 {body}
-{pn}
+{pn_nav}
 {srcbox()}
 <footer class="foot glass"><p>新约书信深读 · nt-epistles-{DATE.replace("-","")}-{VER}-GROKstudy</p></footer>
 </main><button id="totop" class="fab" aria-label="回到顶部">↑</button>

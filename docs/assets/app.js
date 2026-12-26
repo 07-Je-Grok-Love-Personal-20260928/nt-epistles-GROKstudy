@@ -315,4 +315,56 @@ document.addEventListener('click',function(e){
     });
   }
 });
+
+/* ----- v7.0.0 grouped nav + .toclv ----- */
+(function(){
+  var ngs = $$('.ng');
+  function closeAllNg(except){
+    ngs.forEach(function(g){
+      if(g===except)return;
+      g.classList.remove('open');
+      var b=g.querySelector('.ngb');
+      if(b)b.setAttribute('aria-expanded','false');
+    });
+  }
+  ngs.forEach(function(g){
+    var b=g.querySelector('.ngb');
+    if(!b)return;
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=!g.classList.contains('open');
+      closeAllNg(g);
+      g.classList.toggle('open',open);
+      b.setAttribute('aria-expanded',open?'true':'false');
+    });
+  });
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.ng')) closeAllNg();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape') closeAllNg();
+  });
+
+  /* .toclv level buttons (1级 / 2级 / 3级 / 全部) */
+  var lvBtns = $$('.toclv button[data-lv]');
+  function setTocLevel(maxLv){
+    lvBtns.forEach(function(b){b.setAttribute('aria-pressed', String(parseInt(b.dataset.lv,10)===maxLv))});
+    $$('#toc-page .toc-n').forEach(function(li){
+      var tw=li.querySelector(':scope > .toc-row > .toc-tw');
+      if(!tw||tw.hidden)return;
+      var lv=parseInt(li.dataset.lv||'2',10);
+      var open=(lv - 1) < maxLv; /* lv=2 is level-1 heading; maxLv=1 collapses lv2's children, maxLv=2 shows lv2+lv3, maxLv=3/9 shows all */
+      tw.setAttribute('aria-expanded',open?'true':'false');
+      li.classList.toggle('collapsed',!open);
+    });
+  }
+  lvBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      var lv=parseInt(b.dataset.lv,10);
+      if(lv>=9){setAll(true);lvBtns.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})}
+      else setTocLevel(lv);
+    });
+  });
+})();
+
 })();

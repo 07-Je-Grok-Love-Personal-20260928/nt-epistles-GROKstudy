@@ -735,3 +735,60 @@ def map_sources():
         ('heat', f'<div class="mmap-kws">{heat}</div>'),
     ]
     return wrap('src', '图标记忆地图 · 来源与版本', keys, names, views, NOTE)
+
+
+def map_topics():
+    ITEMS = [
+        ('#tp1-tbl', '⚖️', 1, '犹太割礼派', '加拉太/罗马：信主加割礼废掉恩典', '#ff5a7a', 'heresy'),
+        ('#tp1-tbl', '🔮', 2, '诺斯底雏形', '歌罗西/约翰：否认道成肉身与苦修', '#ff5a7a', 'heresy'),
+        ('#tp1-tbl', '🔥', 3, '反律纵欲派', '罗6/彼后/犹：曲解恩典放纵情欲', '#ff5a7a', 'heresy'),
+        ('#tp1-tbl', '⏳', 4, '末世与复活', '帖后/林前15：主日恐慌与否认复活', '#ff5a7a', 'heresy'),
+        ('#tp1-cf',  '📘', 5, '信条护教', '比利时7/29：唯独圣经检验教导', '#ff5a7a', 'heresy'),
+        ('#tp2-off', '📖', 6, '牧师教导', '祈祷传道、按正意分解真道', '#3ee0a0', 'gov'),
+        ('#tp2-off', '🏛️', 7, '长老监督', '合议治理、品格无可指责', '#3ee0a0', 'gov'),
+        ('#tp2-off', '🤝', 8, '执事慈惠', '固守真道、照管怜悯帮扶', '#3ee0a0', 'gov'),
+        ('#tp2-disc','🔑', 9, '惩戒挽回', '私劝→报议会→暂停圣餐→悔改接纳', '#3ee0a0', 'gov'),
+        ('#tp2-cf',  '📗', 10, '天国钥匙', '海德堡83-85与比利时30-31', '#3ee0a0', 'gov'),
+        ('#tp3-pr',  '💡', 11, '弗1认识神', '求赐智慧启示的灵真知道神', '#ffc44d', 'pray'),
+        ('#tp3-pr',  '❤️', 12, '弗3测透爱', '求明白基督长阔高深的爱', '#ffc44d', 'pray'),
+        ('#tp3-pr',  '🌱', 13, '腓1爱与知', '爱心在知识见识上多而又多', '#ffc44d', 'pray'),
+        ('#tp3-pr',  '👑', 14, '西1明旨意', '满心知道神旨意结善果', '#ffc44d', 'pray'),
+        ('#tp3-dox', '✨', 15, '罗11颂赞', '万有本于祂、倚靠祂、归于祂', '#a78bfa', 'pray'),
+        ('#tp3-dox', '🛡️', 16, '犹24保守', '能保守你们不失脚的独一救主神', '#a78bfa', 'pray'),
+    ]
+    names = [
+        ('fit', '一屏图块', '三大专题 16 节点一屏总览'),
+        ('full', '完整标题', '各节点完整要点'),
+        ('parts', '三大专题', '护教辨识 · 教会治理 · 祷告颂赞'),
+        ('story', '牧养脉络', '护卫真道 → 建造教会 → 归荣耀与神'),
+        ('heat', '关键词谱', '16 个核心词快速定位'),
+    ]
+    keys = [('异端辨识', '#ff5a7a'), ('治理与纪律', '#3ee0a0'), ('祷告', '#ffc44d'), ('颂赞', '#a78bfa')]
+    fit = ''.join(tile(h, ic, n, lab, c, n, 'fit', tip) for h, ic, n, lab, tip, c, g in ITEMS)
+    full = ''.join(tile(h, ic, n, tip, c, n, 'full', tip) for h, ic, n, lab, tip, c, g in ITEMS)
+    parts = []
+    for gk, gn, cap, col in (
+        ('heresy', '专题一 · 假教师与异端辨识', '四大典型错谬与使徒福音回应', '#ff5a7a'),
+        ('gov',    '专题二 · 教会治理与纪律',   '圣职分工与四步挽回流程', '#3ee0a0'),
+        ('pray',   '专题三 · 祷告与颂赞集锦',   '狱中代祷范式与三一颂赞', '#ffc44d'),
+    ):
+        xs = [x for x in ITEMS if x[6] == gk]
+        ts = ''.join(tile(h, ic, n, lab, c, n, 'fit', tip) for h, ic, n, lab, tip, c, g in xs)
+        parts.append(band(gn, cap, col, f'<div class="icm-g icm-fit">{ts}</div>'))
+    story = ''.join(
+        band(gn, cap, col, '<div class="icm-g icm-fit">' + ''.join(tile(h, ic, n, lab, c, n, 'fit', tip) for h, ic, n, lab, tip, c, g in ITEMS if g == gk) + '</div>')
+        for gk, gn, cap, col in (
+            ('heresy', '一、护卫纯正福音', '以基督位格与十字架识破一切假道', '#ff5a7a'),
+            ('gov',    '二、建立合神心意教会', '在圣道与纪律中牧养神家', '#3ee0a0'),
+            ('pray',   '三、化神学为祷告颂赞', '以感恩与荣耀三一神收束一切', '#a78bfa'),
+        )
+    )
+    heat = ''.join(kw(h, n, lab, c, tip) for h, ic, n, lab, tip, c, g in ITEMS)
+    views = [
+        ('fit', f'<div class="icm-g icm-fit">{fit}</div>'),
+        ('full', f'<div class="icm-g icm-full">{full}</div>'),
+        ('parts', f'<div class="mmap-bands">{"".join(parts)}</div>'),
+        ('story', f'<div class="mmap-bands mmap-story">{story}</div>'),
+        ('heat', f'<div class="mmap-kws">{heat}</div>'),
+    ]
+    return wrap('topics', '图标记忆地图 · 三大专题深研', keys, names, views)

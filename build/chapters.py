@@ -163,7 +163,7 @@ def chapters_html(bid):
             f'</div></details>'
         )
     return (
-        f'<h3 id="{bid}-ch">📑 逐章深读（共 {len(chs)} 章，点按展开）</h3>'
+        f'<h3 id="{bid}-ch">📑 逐章深读 · {len(chs)} 章</h3>'
         f'<div class="ch-tools"><button type="button" class="btn sm ch-ex" data-tgt="{bid}-chgrid">展开全部章</button>'
         f'<button type="button" class="btn sm ch-col" data-tgt="{bid}-chgrid">收起全部章</button></div>'
         f'<div class="ch-grid" id="{bid}-chgrid">{"".join(cards)}</div>'

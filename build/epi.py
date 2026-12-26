@@ -43,7 +43,7 @@ def epistle(e):
 <h3 id="{i}-bt">📜 圣经神学：在整本圣经中的位置</h3><div class="card glass bt"><p>{md(e["bt"])}</p></div>
 <h3 id="{i}-ct">🤝 圣约神学</h3><div class="card glass ct"><p>{md(e["ct"])}</p></div>
 <h3 id="{i}-kh">🎯 重点与难点</h3><div class="two"><div class="card glass"><h4 id="{i}-key">⭐ 重点</h4><ul class="keys">{keys}</ul></div><div class="card glass"><h4 id="{i}-hard">⚠️ 难点</h4>{hards}</div></div>
-<h3 id="{i}-cf">📘 信条对照（CCI 逐字）</h3><div class="confs">{confs}</div>
+<h3 id="{i}-cf">📘 信条对照</h3><div class="confs">{confs}</div>
 <h3 id="{i}-ap">🌱 应用与记忆</h3><div class="two"><div class="card glass"><h4 id="{i}-app">今天怎样活</h4><ul class="apps">{apps}</ul></div><div><h4 id="{i}-mn">记忆钩</h4><div class="flip" tabindex="0" role="button" aria-label="翻转记忆卡"><div class="fi-in"><div class="ff"><span>🧠 记忆钩</span><b>{e["n"]}</b><em>点按翻转</em></div><div class="fb"><p>{md(e["mn"])}</p></div></div></div></div></div>
 {module(e)}
 {greek_html(i)}

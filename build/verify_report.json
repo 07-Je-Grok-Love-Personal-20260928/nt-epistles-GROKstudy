@@ -1,12 +1,12 @@
 {
- "cci_blocks": 96,
- "cci_paras": 126,
- "cci_live_ok": 126,
- "cci_local_ok": 126,
+ "cci_blocks": 104,
+ "cci_paras": 138,
+ "cci_live_ok": 138,
+ "cci_local_ok": 138,
  "creed_ok": 3,
  "ws_paras": 10,
  "ws_ok": 10,
  "fail": [],
- "prose_quotes": 388,
+ "prose_quotes": 385,
  "prose_unmatched": []
 }
